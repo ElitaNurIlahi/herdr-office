@@ -9,6 +9,7 @@ has to enlarge, so every sprite is trimmed and scaled up here with hard edges.
     art/interns/<name>.png               a still, facing right; built if art.js lists it
     art/people/<who>/south.png           the character facing the viewer
     art/people/<who>/<anim>/NNN.png      animation frames, the character centered
+    art/outfits/<outfit>/<who>/...       the same again, dressed for the night, rain or holidays
     art/cat/<anim>/NNN.png               the same, for the cat
     art/live/<name>/NNN.png              a prop that moves: replaces the still of that name
 
@@ -39,7 +40,8 @@ PEOPLE = {
     "walk": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "ms": 90, "flip": True},
     "drink": {"frames": [2, 2, 2, 2, 2, 2, 3, 4, 5, 6, 7, 8], "ms": 170, "flip": True},
     # Sitting down takes the first frames; the loop is the seated part.
-    "type": {"frames": [6, 7, 8, 9, 8, 7], "ms": 150, "flip": False},
+    # The same strokes three times over, with a blink (10) and a smile (11) along the way.
+    "type": {"frames": [6, 7, 8, 9, 8, 7, 10, 7, 8, 9, 8, 7, 6, 7, 11, 9, 11, 7], "ms": 150, "flip": False},
     "cheer": {"frames": [2, 3, 4, 5, 6, 7, 8], "ms": 90, "flip": False},
     "help": {"frames": [2, 3, 4, 5, 6, 5, 4, 3], "ms": 120, "flip": False},
     "nap": {"frames": [4, 5, 6, 7, 8, 7, 6, 5], "ms": 320, "flip": False},
@@ -287,6 +289,20 @@ def main():
         south = os.path.join(folder, "south.png")
         size[f"p-{who}"] = still(south, os.path.join(OUT, f"p-{who}.png"))
         actor(f"p-{who}", folder, PEOPLE, south)
+
+    worn = os.path.join(ART, "outfits")
+    outfits = sorted(os.listdir(worn))
+    for outfit in outfits:
+        for who in sorted(os.listdir(os.path.join(worn, outfit))):
+            folder = os.path.join(worn, outfit, who)
+            south = os.path.join(folder, "south.png")
+            size[f"p-{who}-{outfit}"] = still(south, os.path.join(OUT, f"p-{who}-{outfit}.png"))
+            actor(f"p-{who}-{outfit}", folder, PEOPLE, south)
+
+    for name, frames in theme.cheers().items():
+        big = [enlarge(im) for im in frames]
+        big[0].save(os.path.join(OUT, f"{name}.webp"), save_all=True, append_images=big[1:], duration=theme.FX_MS, loop=0, lossless=True, method=3, quality=50)
+        anim[name] = [theme.FX_W, theme.FX_H, -theme.FX_W // 2, -theme.FX_H - theme.FX_LIFT]
 
     cat = os.path.join(ART, "cat")
     if os.path.isdir(cat):

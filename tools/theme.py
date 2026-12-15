@@ -4,8 +4,9 @@ RECOLOR turns a range of hues in a sprite to another color, DECOR stamps bows an
 on it. Neither changes a sprite's size, so the room's layout stays put.
 """
 import colorsys
+import math
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 STAMPS = {
     "flower": ((" ooo ", "owwwo", "owywo", "owwwo", " ooo "), {"o": "#b5486f", "w": "#fff4f8", "y": "#f6c453"}),
@@ -35,8 +36,14 @@ RECOLOR = {
     "couch-lavender": [(COOL, PINK, 1.5, 0.1)],
     "counter": [((0.0, 0.14), ROSE, 1.7, 0.4)],
     "desk-wood-xl": [(WARM, PINK, 1.1, 0.5)],
-    "desk-mint-xl": [((0.3, 0.6), 0.97, 0.95, 0.2)],
-    "desk-blue-xl": [(COOL, 0.91, 0.9, 0.1)],
+    # Every desk and chair is pink, each a different one.
+    "desk-mint-xl": [(ANY, 0.97, 0.95, 0.3)],
+    "desk-blue-xl": [(ANY, 0.91, 0.9, 0.1)],
+    "desk-lilac-xl": [(ANY, 0.95, 1.1, 0.0)],
+    "desk-butter-xl": [(ANY, 0.99, 0.95, 0.25)],
+    "chair-side-sky": [(ANY, 0.91, 1.0, 0.15)],
+    "chair-side-mint": [(ANY, 0.97, 0.95, 0.4)],
+    "chair-side-butter": [(ANY, 0.94, 1.3, 0.0)],
     "door": [((0.0, 0.14), ROSE, 1.4, 0.4)],
     "fishtank": [((0.0, 0.07), ROSE, 0.8, 0.3)],
     "floorlamp": [(WARM, PINK, 0.9, 0.2)],
@@ -100,10 +107,74 @@ def grid(rows, colors):
     return im
 
 
+def picnic():
+    """A gingham blanket with a scalloped edge, the size of the rug it lies in place of."""
+    w, h = 60, 26
+    im = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(im)
+    d.polygon([(8, 1), (51, 1), (58, 23), (1, 23)], fill=rgba("#fff4f8"), outline=rgba("#b5486f"))
+    for y in range(2, 23):
+        left, right = 8 - 7 * (y - 1) / 22, 51 + 7 * (y - 1) / 22
+        for x in range(math.ceil(left) + 1, math.floor(right)):
+            across = int((x - left) / (right - left) * 14) % 2
+            down = (y - 2) // 4 % 2
+            if across or down:
+                im.putpixel((x, y), rgba("#f27aa2" if across and down else "#ffc1d4"))
+    for x in range(2, 58, 4):
+        d.rectangle((x, 24, x + 2, 25), fill=rgba("#fff4f8"))
+    return im
+
+
+def cakerack():
+    """A three-shelf stand of cakes."""
+    w, h = 34, 50
+    im = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(im)
+    ink, pink, light = rgba("#6b2f49"), rgba("#f59bb8"), rgba("#ffd9e6")
+    for x in (2, 29):
+        d.rectangle((x, 5, x + 2, 49), fill=pink, outline=ink)
+    d.rectangle((4, 4, 29, 7), fill=light, outline=ink)
+    cream, berry, choco, lemon = rgba("#fffaf2"), rgba("#e0405f"), rgba("#a8694f"), rgba("#ffe08a")
+
+    def cake(x, y, body, top, cherry):  # y: the shelf it stands on
+        d.rectangle((x, y - 6, x + 9, y - 1), fill=body, outline=ink)
+        d.rectangle((x + 1, y - 5, x + 8, y - 4), fill=top)
+        d.point([(x + 2, y - 3), (x + 5, y - 3), (x + 8, y - 3)], fill=top)
+        d.rectangle((x + 4, y - 8, x + 5, y - 7), fill=cherry)
+
+    def bun(x, y, body, top):
+        d.rectangle((x + 1, y - 3, x + 5, y - 1), fill=body, outline=ink)
+        d.rectangle((x, y - 6, x + 6, y - 3), fill=top, outline=ink)
+
+    for y in (20, 33, 46):
+        d.rectangle((1, y, 32, y + 2), fill=light, outline=ink)
+    cake(6, 20, pink, cream, berry), cake(18, 20, choco, light, berry)
+    bun(5, 33, choco, pink), bun(13, 33, choco, cream), bun(21, 33, choco, lemon)
+    cake(6, 46, lemon, cream, berry), cake(18, 46, cream, pink, berry)
+    im.alpha_composite(grid(*STAMPS["bow"]), (13, 2))
+    return im
+
+
+def balloons():
+    """Three balloons on strings."""
+    w, h = 34, 44
+    im = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(im)
+    for x, y, color in ((8, 12, "#ffc1d4"), (25, 11, "#c9a4ee"), (17, 8, "#f27aa2")):
+        d.line((x, y + 8, 17, 43), fill=rgba("#b5486f"))
+        d.ellipse((x - 7, y - 8, x + 7, y + 8), fill=rgba(color), outline=rgba("#8c2f54"))
+        d.rectangle((x - 1, y + 8, x + 1, y + 9), fill=rgba("#8c2f54"))
+        d.rectangle((x - 4, y - 5, x - 3, y - 2), fill=rgba("#fffafc"))
+        d.point([(x + 2, y - 3), (x + 4, y + 1), (x, y + 3)], fill=rgba("#fffafc"))
+    return im
+
+
 def drawn():
-    """Sprites that exist only in this theme: a teacup on a saucer in each program's color."""
-    return {name: grid(CUP, {"o": "#5b2f45", "~": "#f3d3de", "s": "#b9774f", "c": color, "h": "#e0527f", "p": "#ffd9e6"})
+    """Sprites that exist only in this theme: the picnic blanket, the cake stand, the balloons,
+    and a teacup on a saucer in each program's color."""
+    cups = {name: grid(CUP, {"o": "#5b2f45", "~": "#f3d3de", "s": "#b9774f", "c": color, "h": "#e0527f", "p": "#ffd9e6"})
             for name, color in CUPS.items()}
+    return {**cups, "picnic": picnic(), "cakerack": cakerack(), "balloons": balloons()}
 
 
 def recolor(im, rules):
@@ -127,7 +198,7 @@ def recolor(im, rules):
 
 def dress(name, im):
     """The sprite in the theme, the same size as before."""
-    rules = RECOLOR.get(name)
+    rules = RECOLOR.get(name.removesuffix("-front"))  # an armrest matches its chair
     if rules:
         im = recolor(im, rules)
     box = im.getchannel("A").getbbox()
@@ -141,3 +212,36 @@ def dress(name, im):
             s = grid(*STAMPS[stamp])
             im.alpha_composite(s, (box[0] + x, box[1] + y))
     return im
+
+
+FLOAT = {
+    "heart": (" ooo ooo ", "opppopppo", "opllppppo", "oplpppppo", "opppppppo", " opppppo ", "  opppo  ", "   opo   ", "    o    "),
+    "smallheart": ("pp pp", "ppppp", " ppp ", "  p  "),
+    "blossom": ("  ooo  ", " owwwo ", "owwwwwo", "owwywwo", "owwwwwo", " owwwo ", "  ooo  "),
+    "petal": (" ppp", "pplp", "pppp", "pp  "),
+}
+FLOAT_COLORS = {"o": "#a83a62", "p": "#f27aa2", "r": "#f27aa2", "l": "#ffd9e6", "w": "#fff4f8", "y": "#f6c453"}
+CHEERS = {"fx-hearts": ("heart", "smallheart"), "fx-flowers": ("blossom", "petal")}
+FX_W, FX_H, FX_FRAMES, FX_MS = 60, 56, 24, 90
+FX_LIFT = 24  # sprite px from the feet to where they start
+
+
+def cheers():
+    """Hearts and flowers drifting up around someone cheering: {name: frames}. They rise out
+    of the bottom and shrink away at the top, so the loop has no seam."""
+    out = {}
+    for name, (big, small) in CHEERS.items():
+        frames = []
+        for f in range(FX_FRAMES):
+            im = Image.new("RGBA", (FX_W, FX_H))
+            for n in range(8):
+                t = (f / FX_FRAMES + n * 0.375) % 1
+                if t > 0.92:
+                    continue
+                piece = grid(FLOAT[small if t > 0.8 or t < 0.1 or n % 3 == 2 else big], FLOAT_COLORS)
+                lane = (2, 50, 9, 43, 0, 52, 14, 37)[n]
+                x = round(lane + math.sin(2 * math.pi * (t * 1.5 + n / 8)) * 2)
+                im.alpha_composite(piece, (max(0, min(FX_W - piece.width, x)), round((FX_H - 14) * (1 - t))))
+            frames.append(im)
+        out[name] = frames
+    return out

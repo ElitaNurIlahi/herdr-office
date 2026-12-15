@@ -31,16 +31,16 @@ The office is drawn with pixel-art sprites: soft pastel furniture with dark outl
   - a pink **door** with a bow and a porthole under a pink EXIT sign, and an umbrella stand
   - a fiddle-leaf fig
   - a row of **desks**, 48 units apart, each with its chair on the left
-  - the kitchen: a counter with a steaming coffee machine, mugs and donuts; a water cooler on a round pink rug; a pink couch
-  - a floor lamp, a cat tree with a food bowl and a ball of yarn, and a monstera with a face on its pot
+  - the kitchen: a counter with a steaming coffee machine, mugs and donuts; a water cooler on a gingham picnic blanket; a pink couch
+  - a floor lamp, a cake stand with balloons tied to it, a cat tree with a food bowl and a ball of yarn, and a monstera with a face on its pot
 
-  When the strip is too narrow even at the smallest scale (`MIN_SCALE`), the umbrella stand, the lamp and the cat tree go, in that order. When it's wider than the room, the wall on either side fills with furniture and more windows, alternating: a bookshelf, a fish tank, a claw machine, a vending machine, a fridge, an arcade cabinet and so on.
-- **Desks.** At least 3. Past 6 agents, a second row appears half a slot over and 10 units further back. Desks come in six colors, and the cat-eared swivel chairs in four. Each desk has:
+  When the strip is too narrow even at the smallest scale (`MIN_SCALE`), the cake stand, the umbrella stand, the lamp and the cat tree go, in that order. When it's wider than the room, the wall on either side fills with furniture and more windows, alternating: a bookshelf, a fish tank, a claw machine, a vending machine, a fridge, an arcade cabinet and so on.
+- **Desks.** At least 3. Past 6 agents, a second row appears half a slot over and 10 units further back. Desks come in six pinks, and the cat-eared swivel chairs in four. Each desk has:
   - a monitor with a gold desk bell and a small toy on top (a duck, a teapot, a flower…)
   - a keyboard, and a teacup with a heart, colored by the agent's program (`CUPS` in `tools/theme.py`)
   - a pink sticky note on the desk front with the pane's git branch
   - a nameplate below with a status dot, the space's color tile, and "space · tab"
-- **People.** Eight coworkers: Clover, Juniper, Nutmeg, Peony, Pudding, Sorbet, Taffy and Truffle, all original rabbits with their own fur, ears, outfit and expressions. Each agent is one of them, picked by its terminal address; when that coworker is already in, it gets the next one who isn't.
+- **People.** Eight coworkers: Clover, Juniper, Nutmeg, Peony, Pudding, Sorbet, Taffy and Truffle, all original rabbits with their own fur, ears, outfit and expressions. A tag under their feet, or over their head at a desk, has their nickname (`NAMES` in `art.js`): Clovi, Junbun, Nutnut, Peopeo, Pudpud, Sorbi, Taftaf and Trufi. The courier is Popo and the cat is Oyen. Each agent is one of them, picked by its terminal address; when that coworker is already in, it gets the next one who isn't.
 - **The window sky** follows the hour: dawn, day, sunset, and night with stars and a moon.
 
 ## How it behaves
@@ -75,6 +75,9 @@ The office is drawn with pixel-art sprites: soft pastel furniture with dark outl
   - December: a decorated tree in place of the fig and blinking string lights, with snow in the windows when weather is off
   - Dec 31 to Jan 2: a HAPPY NEW YEAR banner
   - Feb 14: a Valentine's banner
+- **Clothes.** Everyone wears pajamas at night, a raincoat when it rains in the windows, and holiday clothes in December. `OUTFIT` in `main.js` picks one for good. With weather off, about one day in four outside December is a rainy one.
+- **Things they bring.** On a break and on the couch each rabbit has something of their own: a watering can, a book, a palette, a bouquet, a cupcake, a radio, a lollipop or a teapot, with a face to match.
+- **Cheering.** Hearts or flowers drift up around anyone whose agent is done.
 - **Weather** (off by default). The windows show rain, snow, clouds, fog or a storm, refreshed every 30 minutes.
 - **`ctrl-shift-i`** hides or shows the office strip (only while this layout is shown).
 

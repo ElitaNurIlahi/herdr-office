@@ -36,11 +36,27 @@ export const BOX_W = 48;
 export const BOX_H = 60;
 export const HEAD = 48; // how tall a person stands
 
+// What everyone is called.
+export const NAMES = {
+  clover: "Clovi", juniper: "Junbun", nutmeg: "Nutnut", peony: "Peopeo", pudding: "Pudpud", sorbet: "Sorbi",
+  taffy: "Taftaf", truffle: "Trufi", courier: "Popo", cat: "Oyen",
+};
+
+// What everyone has on: null for their own clothes, or "pajamas", "rain" or "holiday".
+let outfit = null;
+export const setOutfit = (name) => { outfit = name; };
+// The sprite name of a person in today's clothes. The courier is always in uniform.
+export const dressed = (who) => (outfit && SIZE[`p-${who}-${outfit}`] ? `p-${who}-${outfit}` : `p-${who}`);
+
+// Hearts or flowers drifting up around someone cheering with their feet at (x, y).
+export const cheers = (pal, x, y) => clip(pal % 2 ? "fx-hearts" : "fx-flowers", x, y);
+
 // A person doing something: "walk", "walk-l", "drink", "drink-l", "type", "cheer", "help", "nap".
 export function actor(who, doing, s = S) {
-  const name = `p-${who}-${doing}`;
+  const person = dressed(who);
+  const name = `${person}-${doing}`;
   if (ANIM[name]) return clip(name, (BOX_W / 2) * s, BOX_H * s, s);
-  return still(`p-${who}`, ((BOX_W - SIZE[`p-${who}`][0]) / 2) * s, BOX_H * s, s);
+  return still(person, ((BOX_W - SIZE[person][0]) / 2) * s, BOX_H * s, s);
 }
 
 // The office cat, drawn a little smaller than it was painted so it's cat-sized next to

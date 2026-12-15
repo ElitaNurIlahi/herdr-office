@@ -14,6 +14,9 @@ import * as D from "./decor.js";
 // Real weather in the windows. Off by default: it sends your IP address to ipapi.co for a
 // rough location, then asks Open-Meteo for the current conditions there.
 const WEATHER = false;
+// What everyone wears: "auto" (pajamas after dark, raincoats when it rains, holiday clothes in
+// December), or always one of "pajamas", "rain", "holiday", "usual".
+const OUTFIT = "auto";
 const WALK_SPEED = 0.16; // px per ms
 const CAT_SPEED = 0.12;
 const NAP_AFTER = 10 * 60 * 1000;
@@ -72,6 +75,18 @@ function season(d) {
   if (m === 9 || (m === 10 && day <= 7)) return "halloween";
   if (m === 1 && day === 14) return "valentine";
   return null;
+}
+
+// Without real weather it still rains some days outside December: one in four, the same all day.
+function rainyDay(d) {
+  if (d.getMonth() === 11) return false;
+  return A.hashOf(`rain ${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`) % 4 === 0;
+}
+function outfitFor(d, weather) {
+  if (OUTFIT !== "auto") return OUTFIT === "usual" ? null : OUTFIT;
+  if (lightsDown(d.getHours())) return "pajamas";
+  if (weather === "rain" || weather === "storm") return "rain";
+  return d.getMonth() === 11 ? "holiday" : null;
 }
 
 const rotate = (list, n) => list.map((_, i) => list[(i + n) % list.length]);
@@ -229,7 +244,7 @@ export default class Office extends View {
     return [
       ["door", A.w("door"), 6], ["umbrellas", A.w("umbrellas"), 6, 3], ["plantL", A.w("fig"), 4],
       ["desks", desksW, 10], ["counter", A.w("counter"), 30], ["cooler", A.w("cooler"), 30],
-      ["couch", A.w("couch-lavender"), 6], ["lamp", A.w("floorlamp"), 6, 2], ["tree", A.w("cattree"), 8, 1],
+      ["couch", A.w("couch-lavender"), 6], ["lamp", A.w("floorlamp"), 6, 2], ["cakes", A.w("cakerack"), 6, 4], ["tree", A.w("cattree"), 8, 1],
       ["plantR", A.w("monstera"), 0],
     ].map(([key, w, gap, drop = 0]) => ({ key, w, gap: gap * A.S, drop }));
   }
@@ -253,7 +268,7 @@ export default class Office extends View {
     const slot = A.SLOT * P;
     const row = this.pieces(deskCount);
     const total = () => roomWidth(row);
-    for (let d = 3; d > 0 && total() > W - 2 * MARGIN + 1; d--) row.splice(row.findIndex((p) => p.drop === d), 1);
+    for (let d = 4; d > 0 && total() > W - 2 * MARGIN + 1; d--) row.splice(row.findIndex((p) => p.drop === d), 1);
     const at = {};
     let x = Math.max(MARGIN, Math.round((W - total()) / 2));
     for (const p of row) { at[p.key] = x; x += p.w + p.gap; }
@@ -299,6 +314,11 @@ export default class Office extends View {
     this.seat(here, g.door, cx);
     this.cast(list);
     this.track(list, now, cx);
+    const hour = this.now.getHours();
+    const dark = lightsDown(hour);
+    const when = season(this.now);
+    const weather = this.weather ?? (when === "winter" ? "snow" : !WEATHER && rainyDay(this.now) ? "rain" : null);
+    A.setOutfit(outfitFor(this.now, weather));
     const S = g.S;
     const byDesk = {};
     for (const a of here) byDesk[this.desk[a.address]] = a;
@@ -360,18 +380,18 @@ export default class Office extends View {
       ...desks.filter((d) => d.back === back).map((d) => d.el),
     ];
 
-    const hour = this.now.getHours();
-    const dark = lightsDown(hour);
-    const when = season(this.now);
     const hovered = here.find((a) => a.address === this.hovered);
     this.started = true;
 
     return div().id("office").size_full().relative().overflow_hidden().bg("#fde4ec")
       .on_size_change((size, cx) => { this.size = size; cx.notify(); })
       .children([
-        ...this.room(W, H, g, sky(hour), list, all, now, when),
+        ...this.room(W, H, g, sky(hour), list, all, now, when, weather),
         ...row(true),
         ...row(false),
+        // In front of the desks, or the monitors would hide half of them.
+        ...here.filter((a) => a.status === "done" && now >= this.at[a.address].until)
+          .map((a) => A.cheers(A.hashOf(a.address), this.at[a.address].x, this.at[a.address].y)),
         ...this.lounge(g, pizzaHere, when),
         ...here.flatMap((a) => this.interns(a, descendants(all, a.address), g)),
         ...this.graduates(g, now, cx),
@@ -386,7 +406,7 @@ export default class Office extends View {
       ]);
   }
 
-  room(W, H, g, s, list, all, now, when) {
+  room(W, H, g, s, list, all, now, when, weather) {
     const { P, S, wallBottom, zoneX } = g;
     const rail = wallBottom - 9 * P;
     const els = [
@@ -404,7 +424,6 @@ export default class Office extends View {
     // Employee of the Month and the remote call in the first odd spots, and plants hanging
     // between. Either side of the room, where the strip is wide: furniture and more windows.
     const winH = Math.max(36, Math.min(96, rail - 44));
-    const weather = this.weather ?? (when === "winter" ? "snow" : null);
     const turns = new Map(all.map((t) => [t.address, t.turn ?? 0]));
     const star = [...list].sort((a, b) => (turns.get(b.address) ?? 0) - (turns.get(a.address) ?? 0))[0];
     const remotes = list.filter((a) => remote(a.address)).map((a) => ({
@@ -415,7 +434,7 @@ export default class Office extends View {
     const specials = [
       (x) => D.incidentSign(x + 12, 16, winH, Math.floor((now - this.incident) / DAY), blockedNow),
       (x) => D.portrait(x + 18, 10, winH + 6, star && (turns.get(star.address) ?? 0) > 0
-        ? { who: this.who[star.address], name: star.space_name } : null),
+        ? { who: this.who[star.address], name: `${A.NAMES[this.who[star.address]]} · ${star.space_name}` } : null),
       ...(remotes.length ? [(x) => D.videoWall(x + 4, 12, winH + 4, remotes)] : []),
     ];
     const clockX = zoneX - A.w("clock-cat", A.WALL) - 16;
@@ -481,12 +500,13 @@ export default class Office extends View {
     const { S, at } = g;
     const f = g.floorY;
     const els = [
-      A.still("rug", g.coolerX + A.w("cooler") / 2 - A.w("rug") / 2, f + 10 * S),
+      A.still("picnic", g.coolerX + A.w("cooler") / 2 - A.w("picnic") / 2, f + 10 * S),
       A.still("counter", at.counter, f),
       ...(pizzaHere ? [A.still("pizza-open", at.counter + 15 * S, f - 26 * S)] : []),
       A.still("cooler", at.cooler, f),
       A.still("couch-lavender", at.couch, f),
       ...(at.lamp == null ? [] : [A.still("floorlamp", at.lamp, f)]),
+      ...(at.cakes == null ? [] : [this.balloons(at.cakes, f - 40 * S), A.still("cakerack", at.cakes, f)]),
       ...(at.tree == null ? [] : [A.still("cattree", at.tree, f), A.still("t-catbowl", at.tree - 6 * S, f + 5 * S), A.still("t-yarn", at.tree + 30 * S, f + 6 * S)]),
       A.still("monstera", at.plantR, f),
       when === "winter" ? A.still("xmastree", at.plantL - 5 * S, f) : A.still("fig", at.plantL, f),
@@ -495,6 +515,12 @@ export default class Office extends View {
       A.still("pumpkin", at.plantL + 14 * S, f + 4 * S), A.still("pumpkin", at.plantR - 16 * S, f + 4 * S),
       A.still("pumpkin", at.couch - 22 * S, f + 4 * S));
     return els;
+  }
+
+  // Tied to the cake stand at (x, y), bobbing a little.
+  balloons(x, y) {
+    const top = y - A.h("balloons");
+    return A.still("balloons", x, y).loop("top", { from: top, to: top - 3, period: 2600 });
   }
 
   sign(W, g) {
@@ -677,6 +703,14 @@ export default class Office extends View {
       .transition("top", { duration: at.dur, easing: "ease-in-out" });
   }
 
+  // A little name tag in a box `boxW` sprite px wide: under the feet, unless `top` says where.
+  nameTag(who, top = A.BOX_H * A.S + 3, boxW = A.BOX_W) {
+    const S = A.S;
+    return div().absolute().left((boxW / 2) * S - 24).top(top).w(48).flex().justify_center()
+      .child(div().px(3).rounded(5).bg("#fff3f7").border_1().border_color("#f0a0bb")
+        .text_size(S < 1.5 ? 7 : 8).font_bold().text_color("#c2476f").whitespace_nowrap().child(A.NAMES[who] ?? who));
+  }
+
   // Something carried in front of the chest, on the side they're facing.
   carried(name, face) {
     const S = A.S;
@@ -705,6 +739,7 @@ export default class Office extends View {
     const face = walking ? Math.sign(at.x - at.fromX) || 1 : 1;
     return this.walkerBox("courier", at)
       .child(A.actor(A.SIZE[`p-${COURIER}`] ? COURIER : A.CAST[0], walking ? (face < 0 ? "walk-l" : "walk") : "stand"))
+      .child(this.nameTag(COURIER))
       .when(!leaving, (el) => el.child(this.carried("t-pizzabox", face)))
       .when(!walking, (el) => el.child(this.bubble((A.BOX_H - A.HEAD) * A.S - 20, "#e8604f").child("pizza! 🍕")));
   }
@@ -733,15 +768,18 @@ export default class Office extends View {
     const pal = A.hashOf(a.address);
     // In a crowd, each pair's bubbles go a line higher so they can all be read.
     const top = (A.BOX_H - A.HEAD) * S - 20 - lift - Math.min(row, 3) * 18;
+    // At a desk the floor is full of nameplates, so the tag goes over the head, under any bubble.
+    const atDesk = at.spot === "desk" && !walking;
+    const tagTop = (A.BOX_H - A.HEAD) * S - 12 - lift;
     at.lift = lift;
     let bubble = null;
     if (walking) bubble = null;
     else if (at.spot === "pizza") bubble = this.bubble(top, "#e8604f").frames(rotate(PIZZA_CHAT, pal % PIZZA_CHAT.length), 1800 + (pal % 900));
     else if (at.spot === "cooler") bubble = this.bubble(top, "#7a3f58").frames(rotate(CHAT, pal % CHAT.length), 2200 + (pal % 1500));
     else if (napping) bubble = this.bubble(top, "#8b78d6").frames(["z", "zZ", "zZz", "zZ"], 900);
-    else if (alarmed) bubble = this.bubble(top, "#e05252").child("HELP!!").loop("opacity", { from: 0.5, to: 1, period: 400 });
-    else if (st === "blocked") bubble = this.bubble(top, "#e05252").child("!").loop("opacity", { from: 0.5, to: 1, period: 700 });
-    else if (st === "done") bubble = this.bubble(top - 4 * S, "#2f9a50").child("✓");
+    else if (alarmed) bubble = this.bubble(top - 12, "#e05252").child("HELP!!").loop("opacity", { from: 0.5, to: 1, period: 400 });
+    else if (st === "blocked") bubble = this.bubble(top - 12, "#e05252").child("!").loop("opacity", { from: 0.5, to: 1, period: 700 });
+    else if (st === "done") bubble = this.bubble(top - 12 - 4 * S, "#2f9a50").child("✓");
 
     return this.walkerBox(`person-${a.address}`, at)
       .cursor_pointer().on_click(() => run("pane.focus", { pane: a.pane }))
@@ -750,7 +788,7 @@ export default class Office extends View {
         else if (this.hovered === a.address) this.hovered = null;
         cx.notify();
       })
-      .children([body, ...sweat, ...(bubble ? [bubble] : [])]);
+      .children([body, atDesk ? this.nameTag(who, tagTop) : this.nameTag(who), ...sweat, ...(bubble ? [bubble] : [])]);
   }
 
   // What they're working on, in a thought cloud over their head.
@@ -760,7 +798,7 @@ export default class Office extends View {
     const y = at.y - A.HEAD * g.S - (at.lift ?? 0);
     return div().absolute().left(Math.max(4, x - 20)).top(Math.max(2, y - 46))
       .child(div().max_w(260).px(8).py(4).rounded(10).bg("#ffffff").border_1().border_color("#7a3f58")
-        .text_size(10).text_color("#7a3f58").child(div().truncate().child(`💭 ${text}`)))
+        .text_size(10).text_color("#7a3f58").child(div().truncate().child(`💭 ${A.NAMES[this.who[a.address]]}: ${text}`)))
       .child(div().absolute().left(16).top(26).size(7).rounded_full().bg("#ffffff").border_1().border_color("#7a3f58"))
       .child(div().absolute().left(22).top(35).size(4).rounded_full().bg("#ffffff").border_1().border_color("#7a3f58"));
   }
@@ -780,6 +818,7 @@ export default class Office extends View {
       .transition("left", { duration: at.dur, easing: "ease-in-out" })
       .transition("top", { duration: at.dur, easing: "ease-in-out" })
       .child(A.kitty((walking ? "walk" : onDesk ? "sleep" : "sit") + side))
+      .when(!onDesk, (el) => el.child(this.nameTag("cat", A.CAT_H * S + 12, A.CAT_W)))
       .when(onDesk && !walking, (el) => el.child(div().absolute().left((A.CAT_W / 2 + 12) * S).top(0).text_size(9).font_bold()
         .text_color("#8b78d6").frames(["z", "zz", "zzz", ""], 800)));
   }

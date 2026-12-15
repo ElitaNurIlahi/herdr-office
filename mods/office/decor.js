@@ -115,9 +115,9 @@ export function incidentSign(x, y, h, days, now) {
 }
 
 // A person's face in the middle of a box w by h, `s` px per sprite pixel. Ears may poke out.
-const FACE = 26; // the middle of the face, in sprite px above the feet
+const FACE = 24; // the middle of the face, in sprite px above the feet
 function face(who, w, h, s) {
-  const name = `p-${who}`;
+  const name = A.dressed(who);
   return A.still(name, (w - A.w(name, s)) / 2, h / 2 + FACE * s, s);
 }
 
