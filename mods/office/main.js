@@ -1,5 +1,6 @@
 // The office: every agent is a coworker with a desk of their own. Working: typing.
-// Idle: they walk to the water cooler and chat; idle long enough, they nap on the couch.
+// Idle: they take a chair by the water cooler and chat, raid the pantry or take a bath; idle long
+// enough, they go to bed, or nap on the couch when the beds are taken.
 // Blocked: hand up at their desk (five minutes and the fire alarm goes). Done: cheering in
 // confetti until you look. New agents come in the door; closed ones leave with a box.
 // Sub-agents sit by their parent's desk as interns and graduate when they finish.
@@ -15,7 +16,7 @@ import * as D from "./decor.js";
 // rough location, then asks Open-Meteo for the current conditions there.
 const WEATHER = false;
 // What everyone wears: "auto" (pajamas after dark, raincoats when it rains, holiday clothes in
-// December), or always one of "pajamas", "rain", "holiday", "usual".
+// the last days of December), or always one of "pajamas", "rain", "holiday", "usual".
 const OUTFIT = "auto";
 const WALK_SPEED = 0.16; // px per ms
 const CAT_SPEED = 0.12;
@@ -26,14 +27,17 @@ const MUGS_AFTER = 60 * 60 * 1000;
 const PARTY_FINISHES = 3, PARTY_WINDOW = 5 * 60 * 1000, PARTY_LENGTH = 8 * 60 * 1000;
 const GRAD_BOW = 2500;
 const COUCH_SEATS = 2;
+const BATH_AFTER = 3 * 60 * 1000;
 const MIN_DESKS = 3;
 const FRONT_ROW = 6;
 const CROWD = 28; // sprite px between people gathered on the same side of the cooler
 const MARGIN = 12; // px kept free on either side of the room
 const MIN_SCALE = 1.4; // px per art unit: below this the extras go instead of shrinking more
 const DAY = 86400000;
-const CHAT = ["…", "🫖", "lgtm", "standup?", "🍰", "ship it", "nice", "brb", "tabs > spaces", "🌸", "tea time?", "hmm"];
+const CHAT = ["…", "🫖", "lgtm", "standup?", "🍓", "ship it", "nice", "brb", "tabs > spaces", "🌸", "tea time?", "hmm"];
 const PIZZA_CHAT = ["🍕", "nom", "pizza!", "🍕", "best day", "nom nom"];
+const SNACK_CHAT = ["nom", "🍪", "one more…", "🍓", "crumbs? no", "🍞"];
+const BATH_CHAT = ["♪", "ahh~", "🛁", "♪ ♪", "bubbles!"];
 const CODE = ["#ff9dbd", "#ffe3a0", "#a8e6cf", "#b9d8ff"];
 const CONFETTI = ["#f27aa2", "#ffe08a", "#a5dcc8", "#a9d4f5", "#cdb4f0", "#ff9dbd"];
 // Pictures on the wall; some have something to say.
@@ -86,7 +90,7 @@ function outfitFor(d, weather) {
   if (OUTFIT !== "auto") return OUTFIT === "usual" ? null : OUTFIT;
   if (lightsDown(d.getHours())) return "pajamas";
   if (weather === "rain" || weather === "storm") return "rain";
-  return d.getMonth() === 11 ? "holiday" : null;
+  return d.getMonth() === 11 && d.getDate() >= 20 ? "holiday" : null;
 }
 
 const rotate = (list, n) => list.map((_, i) => list[(i + n) % list.length]);
@@ -117,6 +121,7 @@ export default class Office extends View {
     this.who = {}; // address -> which coworker they are, kept while the agent lives
     this.at = {}; // walker -> { spot, x, y, fromX, until, dur, face }
     this.seen = {}; // address -> what we knew last render: { status, who }
+    this.chairOf = {}; // address -> which chair they took, kept for the whole break
     this.idleSince = {};
     this.blockedSince = {};
     this.finishes = []; // when agents finished, for the pizza
@@ -242,9 +247,10 @@ export default class Office extends View {
     const back = Math.max(0, deskCount - FRONT_ROW);
     const desksW = Math.max(front, back ? back + 0.5 : 0) * A.SLOT * A.P;
     return [
-      ["door", A.w("door"), 6], ["umbrellas", A.w("umbrellas"), 6, 3], ["plantL", A.w("fig"), 4],
-      ["desks", desksW, 10], ["counter", A.w("counter"), 30], ["cooler", A.w("cooler"), 30],
-      ["couch", A.w("couch-lavender"), 6], ["lamp", A.w("floorlamp"), 6, 2], ["cakes", A.w("cakerack"), 6, 4], ["tree", A.w("cattree"), 8, 1],
+      ["door", A.w("door"), 6], ["umbrellas", A.w("umbrellas"), 6, 6], ["plantL", A.w("fig"), 4],
+      ["desks", desksW, 18], ["pantry", A.w("pantry"), 3, 3], ["counter", A.w("counter"), 28], ["cooler", A.w("cooler"), 28],
+      ["couch", A.w("couch-lavender"), 5], ["lamp", A.w("floorlamp"), 5, 5], ["cakes", A.w("cakerack"), 5, 7], ["tree", A.w("cattree"), 6, 4],
+      ["bunk", A.w("bunk"), 6, 1], ["bath", A.w("bathroom"), 5, 2],
       ["plantR", A.w("monstera"), 0],
     ].map(([key, w, gap, drop = 0]) => ({ key, w, gap: gap * A.S, drop }));
   }
@@ -268,7 +274,7 @@ export default class Office extends View {
     const slot = A.SLOT * P;
     const row = this.pieces(deskCount);
     const total = () => roomWidth(row);
-    for (let d = 4; d > 0 && total() > W - 2 * MARGIN + 1; d--) row.splice(row.findIndex((p) => p.drop === d), 1);
+    for (let d = 7; d > 0 && total() > W - 2 * MARGIN + 1; d--) row.splice(row.findIndex((p) => p.drop === d), 1);
     const at = {};
     let x = Math.max(MARGIN, Math.round((W - total()) / 2));
     for (const p of row) { at[p.key] = x; x += p.w + p.gap; }
@@ -282,6 +288,38 @@ export default class Office extends View {
       zoneX: at.counter, coolerX: at.cooler, couchX: at.couch, doorX: at.door, start: at.door, end: x,
       door: { x: at.door + A.w("door") / 2, y: wallBase + 2 * S },
     };
+  }
+
+  // Where you can sit with a cup of tea, nearest the cooler first: the chairs around it, the
+  // couch, and more along the room. `couch`: which of its seats; `row`: how many lines up its
+  // bubble goes, so neighbors' can all be read.
+  seats(g) {
+    const { S, at } = g;
+    const y = g.floorY + 2 * S;
+    const chair = (x, face, row) => ({ x, y: y - A.TEACHAIR.rise * S, face, row, base: y });
+    const couch = (k) => ({ x: g.couchX + (17 + k * 26) * S, y: g.floorY - 8 * S, face: -1, row: k ? 2 : 1, couch: k });
+    const c = at.counter, right = g.coolerX + A.w("cooler");
+    const list = [
+      chair(c + 69 * S, 1, 0), chair(right + 13 * S, -1, 0), couch(0), couch(1),
+      chair(c + 39 * S, 1, 1), chair(c + 9 * S, 1, 2),
+    ];
+    const limit = (at.bunk ?? at.bath ?? at.plantR) - (A.TEACHAIR.w / 2) * S;
+    for (const [k, dx] of [75, 106].entries())
+      if (g.couchX + dx * S <= limit) list.push(chair(g.couchX + dx * S, -1, k));
+    return list;
+  }
+
+  // Hands out the seats: everyone keeps theirs while it's free, the rest take the nearest.
+  // Returns {address: seat}; whoever is left over stands.
+  sitDown(people, seats, napping) {
+    const free = new Set(seats.map((_, i) => i).filter((i) => seats[i].couch == null || seats[i].couch >= napping));
+    const out = {};
+    const take = (a, i) => { this.chairOf[a.address] = i; out[a.address] = seats[i]; free.delete(i); };
+    const here = new Set(people.map((a) => a.address));
+    for (const k of Object.keys(this.chairOf)) if (!here.has(k)) delete this.chairOf[k];
+    for (const a of people) if (free.has(this.chairOf[a.address])) take(a, this.chairOf[a.address]);
+    for (const a of people) if (!out[a.address] && free.size) take(a, Math.min(...free));
+    return out;
   }
 
   // Picks the cat's next stop: a nap on an empty desk, or a sit somewhere on the floor.
@@ -333,19 +371,36 @@ export default class Office extends View {
     const courierTrip = party ? Math.max(400, Math.hypot(counter.x - g.door.x, counter.y - g.door.y) / WALK_SPEED) : 0;
     const pizzaHere = party && now >= party.start + courierTrip;
 
-    // Where everyone goes. Long idlers take the couch while there's room; the rest
-    // gather around the cooler (or the pizza), alternating sides, further out each pair.
+    // Where everyone goes. Long idlers take the beds, then the couch, while there's room; the
+    // next one has a bath and another is at the pantry. The rest sit around the cooler (or
+    // the pizza); when every seat is taken they stand, alternating sides, further out each pair.
     const idle = here.filter((a) => a.status === "idle").sort((a, b) => this.idleSince[a.address] - this.idleSince[b.address]);
-    const nappers = pizzaHere ? [] : idle.filter((a) => now - this.idleSince[a.address] > NAP_AFTER).slice(0, COUCH_SEATS);
-    const chatters = idle.filter((a) => !nappers.includes(a));
+    const beds = g.at.bunk == null ? [] : A.BUNK.beds;
+    const nappers = pizzaHere ? [] : idle.filter((a) => now - this.idleSince[a.address] > NAP_AFTER).slice(0, beds.length + COUCH_SEATS);
     const place = {};
-    nappers.forEach((a, k) => { place[a.address] = { spot: "couch", x: g.couchX + (17 + k * 26) * S, y: g.floorY - 8 * S, face: 1 }; });
+    nappers.forEach((a, n) => {
+      const k = n - beds.length;
+      place[a.address] = n < beds.length
+        ? { spot: "bunk", x: g.at.bunk + A.BUNK.middle * S, y: g.floorY - beds[n].y * S, face: 1 }
+        : { spot: "couch", x: g.couchX + (17 + k * 26) * S, y: g.floorY - 8 * S, face: 1 };
+    });
+    const up = pizzaHere ? [] : idle.filter((a) => !place[a.address]);
+    const bather = g.at.bath == null ? null : up.find((a) => now - this.idleSince[a.address] > BATH_AFTER);
+    if (bather) place[bather.address] = { spot: "bath", x: g.at.bath + A.BATH.middle * S, y: g.floorY - A.BATH.y * S, face: 1 };
+    // Only once there's someone else to leave at the cooler.
+    const waiting = up.filter((a) => a !== bather);
+    if (g.at.pantry != null && waiting.length > 1)
+      place[waiting[0].address] = { spot: "pantry", ...this.pantrySeat(g) };
+    const unplaced = idle.filter((a) => !place[a.address]);
+    const seated = this.sitDown(unplaced, this.seats(g), Math.max(0, nappers.length - beds.length));
+    for (const a of unplaced) if (seated[a.address]) place[a.address] = { spot: pizzaHere ? "pizza" : "cooler", ...seated[a.address], sit: true };
+    const chatters = unplaced.filter((a) => !seated[a.address]);
     const hub = pizzaHere ? { left: g.zoneX - 12 * S, right: g.zoneX + A.w("counter") + 12 * S }
       : { left: g.coolerX - 13 * S, right: g.coolerX + A.w("cooler") + 13 * S };
     chatters.forEach((a, k) => {
       const left = k % 2 === 0;
       const ring = Math.floor(k / 2) * CROWD * S;
-      place[a.address] = { spot: pizzaHere ? "pizza" : "cooler", x: left ? hub.left - ring : hub.right + ring, y: g.floorY, face: left ? 1 : -1, row: Math.floor(k / 2) };
+      place[a.address] = { spot: pizzaHere ? "pizza" : "cooler", x: left ? hub.left - ring : hub.right + ring, y: g.floorY, face: left ? 1 : -1, row: 3 + Math.floor(k / 2) };
     });
     // At a desk you're in the chair beside it.
     for (const a of here) {
@@ -364,7 +419,7 @@ export default class Office extends View {
       return {
         y: at.y, back: g.deskPos(this.desk[a.address]).back, seated, desk: this.desk[a.address],
         sitting: seated && sits(a.status),
-        el: this.person(a, at, g, p.face, tabs[a.tab], alarmed.includes(a), p.row),
+        el: this.person(a, at, g, p, tabs[a.tab], alarmed.includes(a)),
       };
     });
     const sitting = new Set(people.filter((p) => p.sitting).map((p) => p.desk));
@@ -424,6 +479,7 @@ export default class Office extends View {
     const DOTS = ["#f9bdd0", "#c9e8f8", "#fbe6ad", "#c5ead9", "#ffffff"];
     for (let x = 22, k = 0; x < W; x += 44, k++)
       for (let y = 34 + (k % 2) * 22, n = k; y < rail - 8; y += 44, n++) {
+        if (n % 5 === 2) { els.push(A.still("t-berry", x - 4, y + 8, 1.5).opacity(0.75)); continue; }
         const dot = div().absolute().left(x).top(y).size(n % 3 === 0 ? 6 : 4).rounded_full().bg(DOTS[n % DOTS.length]);
         els.push(n % 4 === 0 ? dot.loop("opacity", { from: 0.25, to: 1, period: 1600 + (n % 5) * 350 }) : dot);
       }
@@ -485,14 +541,16 @@ export default class Office extends View {
     if (g.at.umbrellas != null) els.push(D.against("umbrellas", g.at.umbrellas, base));
     els.push(D.clock(clockX, 16, clock(this.now)));
     const count = (st) => list.filter((a) => a.status === st).length;
-    const napping = list.filter((a) => this.at[a.address]?.spot === "couch").length;
+    const at = (...spots) => list.filter((a) => spots.includes(this.at[a.address]?.spot)).length;
+    const napping = at("couch", "bunk"), bathing = at("bath");
     const interns = list.reduce((n, a) => n + descendants(all, a.address).length, 0);
     els.push(D.whiteboard(zoneX, 14, [
       ["#4a90e0", `WORKING  ${count("working")}`],
       ["#4faa68", `DONE     ${count("done")}`],
       ["#e86a6a", `BLOCKED  ${count("blocked")}`],
-      ["#9a93a8", `ON BREAK ${count("idle") - napping}`],
+      ["#9a93a8", `ON BREAK ${count("idle") - napping - bathing}`],
       ["#8b78d6", `NAPPING  ${napping}`, napping > 0],
+      ["#3f9fb5", `BATHING  ${bathing}`, bathing > 0],
       ["#e08a4f", `INTERNS  ${interns}`, interns > 0],
       ["#e8604f", "PIZZA!!", Boolean(this.party)],
     ]));
@@ -505,13 +563,17 @@ export default class Office extends View {
     return els;
   }
 
-  // The kitchen and the couch corner, the plants, and whatever the season brought.
+  // The kitchen and the couch corner, the bunk bed and the bathroom, the plants, and whatever the season brought.
   lounge(g, pizzaHere, when) {
     const { S, at } = g;
     const f = g.floorY;
     const els = [
+      ...(at.pantry == null ? [] : [A.still("pantry", at.pantry, f)]),
+      ...(at.bunk == null ? [] : [A.still("bunk", at.bunk, f), ...A.BUNK.beds.map((b) => A.still("quilt", at.bunk + A.BUNK.x * S, f - b.cover * S))]),
+      ...(at.bath == null ? [] : [A.still("bathroom", at.bath, f), A.still("tub", at.bath + A.BATH.x * S, f + 3 * S)]),
       A.still("picnic", g.coolerX + A.w("cooler") / 2 - A.w("picnic") / 2, f + 10 * S),
       A.still("counter", at.counter, f),
+      A.still("shortcake", at.counter + 33 * S, f - 37 * S),
       ...(pizzaHere ? [A.still("pizza-open", at.counter + 15 * S, f - 26 * S)] : []),
       A.still("cooler", at.cooler, f),
       A.still("couch-lavender", at.couch, f),
@@ -519,12 +581,20 @@ export default class Office extends View {
       ...(at.cakes == null ? [] : [this.balloons(at.cakes, f - 40 * S), A.still("cakerack", at.cakes, f)]),
       ...(at.tree == null ? [] : [A.still("cattree", at.tree, f), A.still("t-catbowl", at.tree - 6 * S, f + 5 * S), A.still("t-yarn", at.tree + 30 * S, f + 6 * S)]),
       A.still("monstera", at.plantR, f),
+      A.still("berrybasket", at.couch + 40 * S, f + 7 * S),
       when === "winter" ? A.still("xmastree", at.plantL - 5 * S, f) : A.still("fig", at.plantL, f),
     ];
+    const chairs = [...(at.pantry == null ? [] : [this.pantrySeat(g)]), ...this.seats(g).filter((s) => s.couch == null)];
+    els.push(...chairs.map((s, i) => A.still(A.TEACHAIRS[i % A.TEACHAIRS.length], s.x - (A.TEACHAIR.w / 2) * S, s.base)));
     if (when === "halloween") els.push(
       A.still("pumpkin", at.plantL + 14 * S, f + 4 * S), A.still("pumpkin", at.plantR - 16 * S, f + 4 * S),
       A.still("pumpkin", at.couch - 22 * S, f + 4 * S));
     return els;
+  }
+
+  pantrySeat(g) {
+    const base = g.floorY + 2 * g.S;
+    return { x: g.at.pantry + 4 * g.S, y: base - A.TEACHAIR.rise * g.S, face: 1, sit: true, base };
   }
 
   // Tied to the cake stand at (x, y), bobbing a little.
@@ -754,17 +824,19 @@ export default class Office extends View {
       .when(!walking, (el) => el.child(this.bubble((A.BOX_H - A.HEAD) * A.S - 20, "#e8604f").child("pizza! 🍕")));
   }
 
-  person(a, at, g, placeFace, tab, alarmed, row = 0) {
+  person(a, at, g, { face: placeFace, row = 0, sit = false, base }, tab, alarmed) {
     const S = g.S;
     const who = this.who[a.address];
-    const napping = at.spot === "couch";
+    const napping = at.spot === "couch" || at.spot === "bunk";
     const walking = Date.now() < at.until;
     const face = walking ? Math.sign(at.x - at.fromX) || 1 : placeFace;
     at.face = face;
     const st = a.status;
     const side = face < 0 ? "-l" : "";
-    const chatting = at.spot === "cooler" || at.spot === "pizza";
-    const doing = walking ? `walk${side}` : chatting ? `drink${side}` : napping ? "nap"
+    const chatting = at.spot === "cooler" || at.spot === "pizza" || at.spot === "pantry";
+    // In bed or in the bath, with the covers over them.
+    const tucked = !walking && (at.spot === "bunk" || at.spot === "bath");
+    const doing = walking ? `walk${side}` : chatting ? `${sit ? "lounge" : "drink"}${side}` : at.spot === "bunk" ? "sleep" : at.spot === "bath" ? "bath" : napping ? "nap"
       : st === "done" ? "cheer" : st === "blocked" ? "help" : sits(st) ? "type" : "help";
     // Typing is a seated pose: up on the chair's seat, feet dangling.
     const lift = doing === "type" ? A.CHAIR.rise * S : 0;
@@ -777,7 +849,7 @@ export default class Office extends View {
 
     const pal = A.hashOf(a.address);
     // In a crowd, each pair's bubbles go a line higher so they can all be read.
-    const top = (A.BOX_H - A.HEAD) * S - 20 - lift - Math.min(row, 3) * 18;
+    const top = (A.BOX_H - A.HEAD) * S - 20 - lift - Math.min(row, 4) * 18;
     // At a desk the floor is full of nameplates, so the tag goes over the head, under any bubble.
     const atDesk = at.spot === "desk" && !walking;
     const tagTop = (A.BOX_H - A.HEAD) * S - 12 - lift;
@@ -786,6 +858,10 @@ export default class Office extends View {
     if (walking) bubble = null;
     else if (at.spot === "pizza") bubble = this.bubble(top, "#e8604f").frames(rotate(PIZZA_CHAT, pal % PIZZA_CHAT.length), 1800 + (pal % 900));
     else if (at.spot === "cooler") bubble = this.bubble(top, "#7a3f58").frames(rotate(CHAT, pal % CHAT.length), 2200 + (pal % 1500));
+    else if (at.spot === "pantry") bubble = this.bubble(top, "#d9457a").frames(rotate(SNACK_CHAT, pal % SNACK_CHAT.length), 2000 + (pal % 1200));
+    else if (at.spot === "bath") bubble = this.bubble(top, "#3f9fb5").frames(rotate(BATH_CHAT, pal % BATH_CHAT.length), 2400);
+    // Beside the head, or it would cover whoever is in the bed above.
+    else if (at.spot === "bunk") bubble = this.bubble((A.BOX_H - A.HEAD + 8) * S, "#8b78d6").left((A.BOX_W / 2 + 17) * S).frames(["z", "zZ", "zZz", "zZ"], 900);
     else if (napping) bubble = this.bubble(top, "#8b78d6").frames(["z", "zZ", "zZz", "zZ"], 900);
     else if (alarmed) bubble = this.bubble(top - 12, "#e05252").child("HELP!!").loop("opacity", { from: 0.5, to: 1, period: 400 });
     else if (st === "blocked") bubble = this.bubble(top - 12, "#e05252").child("!").loop("opacity", { from: 0.5, to: 1, period: 700 });
@@ -798,7 +874,21 @@ export default class Office extends View {
         else if (this.hovered === a.address) this.hovered = null;
         cx.notify();
       })
-      .children([body, atDesk ? this.nameTag(who, tagTop) : this.nameTag(who), ...sweat, ...(bubble ? [bubble] : [])]);
+      .children([body, ...(tucked ? this.covers(at.spot) : []),
+        atDesk ? this.nameTag(who, tagTop) : tucked ? this.nameTag(who, A.BOX_H * S - 5 * S) : this.nameTag(who, A.BOX_H * S + 3 + (sit && !walking && base ? base - at.y : 0)), ...sweat, ...(bubble ? [bubble] : [])]);
+  }
+
+  // The quilt or the tub again, over whoever is in it, in their own box; bubbles rise off a bath.
+  covers(spot) {
+    const S = A.S;
+    const feet = A.BOX_H * S, mid = (A.BOX_W / 2) * S;
+    if (spot === "bunk") return [A.still("quilt", mid - (A.BUNK.middle - A.BUNK.x) * S, feet + 2 * S)];
+    return [
+      A.still("tub", mid - (A.BATH.middle - A.BATH.x) * S, feet + (A.BATH.y + 3) * S),
+      ...[-17, -6, 8, 19].map((x, k) => div().absolute().left(mid + x * S).size((k % 2 ? 2 : 3) * S).rounded_full()
+        .bg("#ffffff").border_1().border_color("#a9d4f5")
+        .loop("top", { from: feet - 18 * S, to: feet - (40 + k * 3) * S, period: 2600 + k * 500 })),
+    ];
   }
 
   // What they're working on, in a thought cloud over their head.

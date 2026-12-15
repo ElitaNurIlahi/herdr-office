@@ -51,10 +51,11 @@ export const dressed = (who) => (outfit && SIZE[`p-${who}-${outfit}`] ? `p-${who
 // Hearts or flowers drifting up around someone cheering with their feet at (x, y).
 export const cheers = (pal, x, y) => clip(pal % 2 ? "fx-hearts" : "fx-flowers", x, y);
 
-// A person doing something: "walk", "walk-l", "drink", "drink-l", "type", "cheer", "help", "nap".
+// A person doing something: "walk", "walk-l", "drink", "drink-l", "lounge", "lounge-l", "type", "cheer", "help", "nap",
+// or "sleep" and "bath", which look the same whatever they have on.
 export function actor(who, doing, s = S) {
   const person = dressed(who);
-  const name = `${person}-${doing}`;
+  const name = ANIM[`${person}-${doing}`] ? `${person}-${doing}` : `p-${who}-${doing}`;
   if (ANIM[name]) return clip(name, (BOX_W / 2) * s, BOX_H * s, s);
   return still(person, ((BOX_W - SIZE[person][0]) / 2) * s, BOX_H * s, s);
 }
@@ -65,6 +66,15 @@ export const CAT_SCALE = 0.75;
 export const CAT_W = 38;
 export const CAT_H = 36;
 export const kitty = (doing) => clip(`cat-${doing}`, (CAT_W / 2) * S, CAT_H * S, S * CAT_SCALE);
+
+// The bunk bed and the bath, in sprite px. Whoever is in one shows only their head over its
+// cover (a quilt or the tub), so `y` is how far their feet would be above the floor.
+export const BUNK = { beds: [{ y: 4, cover: 2 }, { y: 48, cover: 46 }], x: 3, middle: 23 };
+export const BATH = { y: 10, x: 1, middle: 23 };
+
+// The chairs around the cooler: how far up someone sitting in one is.
+export const TEACHAIRS = ["teachair-pink", "teachair-mint", "teachair-sky", "teachair-butter"];
+export const TEACHAIR = { w: 28, rise: 8 };
 
 export const SLOT = 48; // units per desk
 

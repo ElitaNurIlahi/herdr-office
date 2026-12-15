@@ -39,12 +39,15 @@ CANVAS = 96  # frames are centered on a square this big before cropping
 PEOPLE = {
     "walk": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "ms": 90, "flip": True},
     "drink": {"frames": [2, 2, 2, 2, 2, 2, 3, 4, 5, 6, 7, 8], "ms": 170, "flip": True},
+    "lounge": {"frames": [2, 2, 1, 1, 2, 2, 3, 4, 5, 6, 7, 8], "ms": 190, "flip": True},
     # Sitting down takes the first frames; the loop is the seated part.
     # The same strokes three times over, with a blink (10) and a smile (11) along the way.
     "type": {"frames": [6, 7, 8, 9, 8, 7, 10, 7, 8, 9, 8, 7, 6, 7, 11, 9, 11, 7], "ms": 150, "flip": False},
     "cheer": {"frames": [2, 3, 4, 5, 6, 7, 8], "ms": 90, "flip": False},
     "help": {"frames": [2, 3, 4, 5, 6, 5, 4, 3], "ms": 120, "flip": False},
     "nap": {"frames": [4, 5, 6, 7, 8, 7, 6, 5], "ms": 320, "flip": False},
+    "sleep": {"frames": [0, 1, 2, 3, 4, 5], "ms": 420, "flip": False},
+    "bath": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "ms": 260, "flip": False},
 }
 CAT = {
     "walk": {"frames": [0, 1, 2, 3, 4, 5], "ms": 90, "flip": True},

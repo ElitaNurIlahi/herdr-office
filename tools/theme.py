@@ -14,6 +14,7 @@ STAMPS = {
     "bud": ((" p ", "pyp", " p "), {"p": "#f9a3bf", "y": "#fff0a8"}),
     "white": ((" p ", "pyp", " p "), {"p": "#fff4f8", "y": "#f6c453"}),
     "bow": (("oo   oo", "opo opo", "oppopqo", "opqoqqo", "opo opo", "oo   oo"), {"o": "#8c2f54", "p": "#f27aa2", "q": "#d9557f"}),
+    "berry": (("  ggg  ", " ggggg ", "orrrrro", "oryrryo", " orrro ", " oryro ", "  oro  ", "   o   "), {"g": "#63b57a", "o": "#b02e4e", "r": "#f2607c", "y": "#ffe9a8"}),
     "minibow": (("p   p", "ppqpp", "p   p"), {"p": "#ec6f98", "q": "#b83a64"}),
     "bigbow": ((" ooo     ooo ", "opppo   opppo", "opplpoooplppo", "oppppoqopppqo", "opppqoqoqppqo", "oqqqo o oqqqo", " ooo     ooo "),
                {"o": "#8c2f54", "p": "#f27aa2", "l": "#ffc1d4", "q": "#d9557f"}),
@@ -62,11 +63,11 @@ DECOR = {
     "counter": [("bow", 9, 30)],
     "couch-lavender": [("bow", 27, 5)],
     "door": [("bigbow", 10, 3)],
-    "fig": [("flower", 4, 8), ("rose", 13, 2), ("flower", 20, 10), ("rose", 9, 18), ("flower", 17, 22)],
+    "fig": [("berry", 3, 8), ("flower", 13, 2), ("berry", 19, 9), ("flower", 9, 17), ("berry", 16, 21)],
     "floorlamp": [("bow", 6, 8)],
     "fridge": [("bow", 12, 19)],
-    "hang-ivy": [("flower", 3, 12), ("rose", 12, 15), ("flower", 8, 21)],
-    "hang-pink": [("rose", 2, 12), ("flower", 10, 16), ("rose", 6, 22)],
+    "hang-ivy": [("berry", 2, 11), ("white", 12, 10), ("berry", 13, 16), ("berry", 7, 22)],
+    "hang-pink": [("berry", 1, 11), ("berry", 11, 14), ("white", 8, 11), ("berry", 5, 22)],
     "lemontree": [("flower", 6, 8), ("flower", 19, 5), ("flower", 14, 15)],
     "monitor-pink": [("minibow", 2, 0)], "monitor-white": [("minibow", 2, 0)],
     "monstera": [("rose", 6, 10), ("flower", 20, 4), ("rose", 34, 12), ("flower", 10, 26), ("rose", 24, 20), ("flower", 36, 27), ("bow", 19, 38)],
@@ -171,12 +172,210 @@ def bunting():
     return im
 
 
+def berrybasket():
+    """A basket heaped with strawberries."""
+    im = Image.new("RGBA", (32, 28))
+    d = ImageDraw.Draw(im)
+    d.arc((4, 0, 27, 30), 180, 360, fill=rgba("#8a5a3c"), width=2)
+    for x, y in ((8, 7), (17, 7), (3, 11), (12, 10), (21, 11)):
+        im.alpha_composite(grid(*STAMPS["berry"]), (x, y))
+    d.polygon([(2, 17), (29, 17), (26, 27), (5, 27)], fill=rgba("#e9bd90"), outline=rgba("#8a5a3c"))
+    for y in (20, 23):
+        d.line((5, y, 26, y), fill=rgba("#c9936a"))
+    for x in range(7, 27, 4):
+        d.line((x, 18, x, 26), fill=rgba("#c9936a"))
+    im.alpha_composite(grid(*STAMPS["bow"]), (12, 17))
+    return im
+
+
+def shortcake():
+    """A whole strawberry shortcake on a stand."""
+    im = Image.new("RGBA", (24, 24))
+    d = ImageDraw.Draw(im)
+    ink = rgba("#6b2f49")
+    d.rectangle((3, 7, 20, 17), fill=rgba("#fffaf2"), outline=ink)
+    d.rectangle((4, 12, 19, 13), fill=rgba("#ffd9a0"))
+    for x in range(5, 20, 3):
+        d.point((x, 14), fill=rgba("#ee4f6d"))
+        d.rectangle((x - 1, 8, x, 9), fill=rgba("#ffc1d0"))
+    for x in (2, 9, 15):
+        im.alpha_composite(grid(*STAMPS["berry"]), (x, 0))
+    d.rectangle((0, 18, 23, 19), fill=rgba("#ffd9e6"), outline=ink)
+    d.rectangle((10, 20, 13, 23), fill=rgba("#f59bb8"), outline=ink)
+    return im
+
+
+def bunk():
+    """A bunk bed seen from its foot: two mattresses with pillows, and a ladder. The quilts are
+    a sprite of their own (`quilt`), drawn over whoever is tucked in."""
+    im = Image.new("RGBA", (54, 80))
+    d = ImageDraw.Draw(im)
+    ink, pink, light, dark = rgba("#6b2f49"), rgba("#f59bb8"), rgba("#ffd9e6"), rgba("#e07fa0")
+    for base in (79, 35):  # the bottom edge of each bed
+        d.rounded_rectangle((4, base - 34, 41, base - 4), 7, fill=light, outline=ink)
+        d.rounded_rectangle((8, base - 31, 37, base - 8), 5, fill=rgba("#fff4f8"))
+        for x in (14, 23, 32):
+            d.rectangle((x - 1, base - 28, x, base - 27), fill=dark)
+        d.rounded_rectangle((8, base - 24, 37, base - 11), 4, fill=rgba("#fffdfb"), outline=rgba("#c98aa5"))
+        d.rectangle((4, base - 12, 41, base - 4), fill=pink, outline=ink)
+    for x in (0, 42):
+        d.rectangle((x, 4, x + 3, 79), fill=pink, outline=ink)
+        d.ellipse((x - 1 + (x == 0), 0, x + 4, 5), fill=rgba("#ffe08a"), outline=ink)
+    for y in range(38, 78, 7):
+        d.rectangle((45, y, 51, y + 1), fill=light, outline=ink)
+    d.rectangle((50, 32, 52, 79), fill=pink, outline=ink)
+    return im
+
+
+def quilt():
+    """A patchwork quilt hanging over the foot of a bed."""
+    im = Image.new("RGBA", (40, 16))
+    d = ImageDraw.Draw(im)
+    ink = rgba("#8c2f54")
+    d.rounded_rectangle((0, 0, 39, 15), 3, fill=rgba("#ffc1d4"), outline=ink)
+    patches = ("#ffc1d4", "#fff0c4", "#cdebdf", "#d7e8fa", "#e6d8f8")
+    for row in range(2):
+        for n in range(5):
+            x, y = 2 + n * 7 + (n > 0), 5 + row * 5
+            d.rectangle((x, y, x + 6, y + 4), fill=rgba(patches[(n + row * 2) % 5]))
+            d.point((x + 3, y + 2), fill=rgba("#f27aa2"))
+    d.rectangle((1, 1, 38, 4), fill=rgba("#fffdfb"))
+    d.line((2, 4, 37, 4), fill=rgba("#f0b6c9"))
+    return im
+
+
+def bathroom():
+    """A tiled corner: a shower over the bath, a towel, and a basin under a mirror. The tub is
+    a sprite of its own (`tub`), drawn over whoever is in it."""
+    im = Image.new("RGBA", (64, 66))
+    d = ImageDraw.Draw(im)
+    ink, pink, steel = rgba("#6b2f49"), rgba("#f59bb8"), rgba("#c9d3e4")
+    d.rounded_rectangle((0, 0, 63, 65), 3, fill=rgba("#e6f6f8"), outline=ink)
+    for y in range(8, 64, 7):
+        d.line((1, y, 62, y), fill=rgba("#bfe0e6"))
+    for n, y in enumerate(range(1, 64, 7)):
+        for x in range(7 + n % 2 * 5, 63, 10):
+            d.line((x, y, x, y + 6), fill=rgba("#bfe0e6"))
+    d.rectangle((1, 36, 62, 39), fill=rgba("#ffc1d4"))
+    d.rectangle((1, 1, 62, 3), fill=pink)
+    d.line((1, 4, 62, 4), fill=ink)
+    # the curtain, tied back
+    d.polygon([(2, 5), (14, 5), (12, 24), (5, 32), (9, 52), (2, 52)], fill=rgba("#f9b3c9"), outline=ink)
+    for x in (5, 9):
+        d.line((x, 6, x - 1, 27), fill=rgba("#ee8fae"))
+    d.rectangle((3, 29, 8, 31), fill=rgba("#ffe08a"), outline=ink)
+    # the shower
+    d.line((37, 14, 37, 42), fill=ink, width=3)
+    d.line((37, 14, 37, 42), fill=steel)
+    d.line((29, 13, 38, 13), fill=ink, width=3)
+    d.line((29, 13, 37, 13), fill=steel)
+    d.polygon([(25, 18), (33, 18), (31, 14), (27, 14)], fill=steel, outline=ink)
+    # mirror and basin
+    d.ellipse((44, 9, 60, 28), fill=pink, outline=ink)
+    d.ellipse((46, 11, 58, 26), fill=rgba("#d7eefb"), outline=ink)
+    d.line((49, 19, 54, 14), fill=rgba("#ffffff"))
+    d.line((50, 22, 55, 17), fill=rgba("#ffffff"))
+    d.rectangle((50, 49, 55, 65), fill=rgba("#fffdfb"), outline=ink)
+    d.rounded_rectangle((43, 41, 61, 49), 3, fill=rgba("#fffdfb"), outline=ink)
+    d.line((45, 47, 59, 47), fill=rgba("#f0c8d6"))
+    d.rectangle((51, 36, 53, 41), fill=steel, outline=ink)
+    d.rectangle((56, 35, 58, 41), fill=rgba("#f27aa2"), outline=ink)  # a toothbrush cup
+    d.line((57, 32, 57, 35), fill=rgba("#63b57a"))
+    im.alpha_composite(grid(*STAMPS["bow"]), (49, 5))
+    return im
+
+
+def tub():
+    """A claw-foot bath heaped with foam, and a duck."""
+    im = Image.new("RGBA", (44, 30))
+    d = ImageDraw.Draw(im)
+    ink = rgba("#6b2f49")
+    for x in (6, 33):
+        d.ellipse((x, 23, x + 5, 29), fill=rgba("#ffe08a"), outline=ink)
+    d.polygon([(2, 11), (41, 11), (38, 22), (34, 26), (9, 26), (5, 22)], fill=rgba("#f9b3c9"), outline=ink)
+    d.line((9, 24, 34, 24), fill=rgba("#e58bab"))
+    d.line((6, 14, 8, 20), fill=rgba("#ffe3ec"))
+    foam = ((4, 7, 4), (10, 5, 4), (17, 7, 4), (24, 6, 4), (31, 7, 4), (39, 7, 4))
+    for x, y, r in foam:
+        d.ellipse((x - r, y - r, x + r, y + r), fill=rgba("#b9d9ec"))
+    for x, y, r in foam:
+        d.ellipse((x - r + 1, y - r + 1, x + r - 1, y + r), fill=rgba("#ffffff"))
+    d.rounded_rectangle((0, 9, 43, 13), 2, fill=rgba("#fffdfb"), outline=ink)
+    for x in (8, 20, 29):
+        d.point((x, 6), fill=rgba("#f9c4d6"))
+    d.ellipse((33, 4, 41, 9), fill=rgba("#ffe08a"), outline=ink)
+    d.ellipse((32, 0, 37, 5), fill=rgba("#ffe08a"), outline=ink)
+    d.point((34, 2), fill=ink)
+    d.line((30, 3, 32, 3), fill=rgba("#f08a4b"))
+    return im
+
+
+def pantry():
+    """A tall cupboard: jars, bread and a crate of strawberries over gingham-curtained doors."""
+    im = Image.new("RGBA", (36, 62))
+    d = ImageDraw.Draw(im)
+    ink, wood, light = rgba("#6b2f49"), rgba("#f59bb8"), rgba("#ffd9e6")
+    d.rectangle((2, 3, 33, 59), fill=wood, outline=ink)
+    d.rectangle((5, 6, 30, 38), fill=rgba("#c9648a"), outline=ink)
+    d.rounded_rectangle((0, 0, 35, 4), 2, fill=light, outline=ink)
+    for x in (3, 28):
+        d.rectangle((x, 59, x + 4, 61), fill=ink)
+
+    def jar(x, y, body):
+        d.rectangle((x, y - 6, x + 5, y - 1), fill=rgba(body), outline=ink)
+        d.rectangle((x, y - 8, x + 5, y - 7), fill=rgba("#fff4f8"), outline=ink)
+        d.point((x + 2, y - 4), fill=rgba("#fffdfb"))
+
+    for y in (16, 27, 38):
+        d.rectangle((5, y, 30, y + 1), fill=light)
+    jar(7, 16, "#ee5d7c"), jar(15, 16, "#ffd35c"), jar(23, 16, "#8ed3a0")
+    d.rounded_rectangle((7, 21, 17, 26), 2, fill=rgba("#e9b27c"), outline=ink)  # a loaf
+    for x in (10, 13):
+        d.line((x, 22, x - 1, 24), fill=rgba("#b9774f"))
+    d.rectangle((20, 20, 23, 26), fill=rgba("#fffdfb"), outline=ink)  # milk
+    d.rectangle((25, 19, 28, 26), fill=rgba("#a9d4f5"), outline=ink)
+    for x in (8, 13, 18, 22):
+        d.ellipse((x, 30, x + 4, 34), fill=rgba("#ee4f6d"), outline=rgba("#a83a62"))
+        d.point((x + 2, 30), fill=rgba("#63b57a"))
+    d.rectangle((7, 33, 27, 37), fill=rgba("#e9bd90"), outline=ink)
+    for x in (4, 18):
+        d.rectangle((x, 42, x + 13, 57), fill=light, outline=ink)
+        for yy in range(44, 56):
+            for xx in range(x + 2, x + 12):
+                a, b = (xx - x) // 2 % 2, (yy - 44) // 2 % 2
+                im.putpixel((xx, yy), rgba("#f27aa2" if a and b else "#ffc1d4" if a or b else "#fff4f8"))
+    d.rectangle((15, 48, 16, 50), fill=rgba("#ffe08a"))
+    d.rectangle((19, 48, 20, 50), fill=rgba("#ffe08a"))
+    im.alpha_composite(grid(*STAMPS["bow"]), (14, 0))
+    return im
+
+
+def teachair(color):
+    """A small padded chair with a heart cut in its back."""
+    im = Image.new("RGBA", (28, 30))
+    d = ImageDraw.Draw(im)
+    ink, body = rgba("#6b2f49"), rgba(color)
+    shade = tuple(round(c * 0.86) for c in body[:3]) + (255,)
+    for x in (4, 20):
+        d.rectangle((x, 23, x + 3, 29), fill=rgba("#fffaf5"), outline=ink)
+    d.rounded_rectangle((3, 0, 24, 20), 7, fill=body, outline=ink)
+    d.rounded_rectangle((6, 3, 21, 18), 5, outline=shade)
+    im.alpha_composite(grid(FLOAT["smallheart"], {"p": "#fffafc"}), (11, 6))
+    d.rounded_rectangle((0, 15, 27, 24), 4, fill=body, outline=ink)
+    d.line((3, 22, 24, 22), fill=shade)
+    d.line((4, 17, 22, 17), fill=rgba("#fffafc"))
+    return im
+
+
 def drawn():
     """Sprites that exist only in this theme: the picnic blanket, the cake stand, the balloons,
     and a teacup on a saucer in each program's color."""
     cups = {name: grid(CUP, {"o": "#5b2f45", "~": "#f3d3de", "s": "#b9774f", "c": color, "h": "#e0527f", "p": "#ffd9e6"})
             for name, color in CUPS.items()}
-    return {**cups, "picnic": picnic(), "cakerack": cakerack(), "balloons": balloons(), "bunting": bunting()}
+    return {**cups, "picnic": picnic(), "cakerack": cakerack(), "balloons": balloons(), "bunting": bunting(),
+            "bunk": bunk(), "quilt": quilt(), "bathroom": bathroom(), "tub": tub(), "pantry": pantry(),
+            "teachair-pink": teachair("#f9a3bf"), "teachair-mint": teachair("#b5e3d2"), "teachair-sky": teachair("#bcdcf7"), "teachair-butter": teachair("#ffe3a0"),
+            "berrybasket": berrybasket(), "shortcake": shortcake(), "t-berry": grid(*STAMPS["berry"])}
 
 
 def recolor(im, rules):
@@ -220,10 +419,10 @@ FLOAT = {
     "heart": (" ooo ooo ", "opppopppo", "opllppppo", "oplpppppo", "opppppppo", " opppppo ", "  opppo  ", "   opo   ", "    o    "),
     "smallheart": ("pp pp", "ppppp", " ppp ", "  p  "),
     "blossom": ("  ooo  ", " owwwo ", "owwwwwo", "owwywwo", "owwwwwo", " owwwo ", "  ooo  "),
-    "petal": (" ppp", "pplp", "pppp", "pp  "),
+    "minberry": (" ggg ", "rrrrr", "ryrrr", " rrr ", "  r  "),
 }
-FLOAT_COLORS = {"o": "#a83a62", "p": "#f27aa2", "r": "#f27aa2", "l": "#ffd9e6", "w": "#fff4f8", "y": "#f6c453"}
-CHEERS = {"fx-hearts": ("heart", "smallheart"), "fx-flowers": ("blossom", "petal")}
+FLOAT_COLORS = {"o": "#a83a62", "p": "#f27aa2", "r": "#ee4f6d", "g": "#63b57a", "l": "#ffd9e6", "w": "#fff4f8", "y": "#f6c453"}
+CHEERS = {"fx-hearts": ("heart", "smallheart"), "fx-flowers": ("blossom", "minberry")}
 FX_W, FX_H, FX_FRAMES, FX_MS = 60, 56, 24, 90
 FX_LIFT = 24  # sprite px from the feet to where they start
 

@@ -23,14 +23,14 @@ NOSE = "#b5566e"
 # item: what they bring along on a break and to the couch. chat: their face while they're there.
 # bounce: how much their ears swing. cheer: their face when they celebrate.
 CAST = {
-    "clover": dict(kind="bunny", fur="#f5b3c1", inner="#ffe0e4", ears="half", hat="clips", hair="#dd8c9f", outfit="overalls", a="#f27aa2", b="#fff4dc", shoe="#c2476f", eyes="open", cheer="joy", bounce=2, item="wateringcan", chat="joy"),
-    "juniper": dict(kind="koala", fur="#b7c2de", inner="#f8c3d3", ears="round", hat="glasses", hair="#8f9cc0", outfit="cardigan", a="#8fd3bd", b="#fffaf2", shoe="#6d5a86", eyes="calm", cheer="wide", bounce=1, item="book", chat="calm"),
-    "nutmeg": dict(kind="bear", fur="#cf9f80", inner="#f8c9b8", ears="round", hat="beret", hair="#a97757", outfit="stripes", a="#ffe3a0", b="#f07fa6", shoe="#5d3b46", eyes="calm", cheer="wink", bounce=2, item="palette", chat="wink"),
-    "peony": dict(kind="fawn", fur="#efbf92", inner="#f9c9c4", ears="leaf", hat="crown", hair="#cc9463", outfit="dress", a="#f9a3bf", b="#fffaf0", shoe="#d9577f", eyes="lash", cheer="joy", bounce=3, item="bouquet", chat="joy"),
-    "pudding": dict(kind="fox", fur="#f8ab78", inner="#ffe1cb", ears="point", hat="chef", hair="#dc8450", outfit="apron", a="#a5dcc8", b="#fffaf2", shoe="#a85a3c", eyes="open", cheer="wide", bounce=2, item="cupcake", chat="wide"),
-    "sorbet": dict(kind="cat", fur="#cbb5ee", inner="#f9c6dc", ears="point", hat="phones", hair="#a388d0", outfit="hoodie", a="#9fcdf2", b="#f9b3cc", shoe="#7f62a6", eyes="sleepy", cheer="joy", bounce=1, item="radio", chat="shut"),
-    "taffy": dict(kind="axolotl", fur="#fcc3cf", inner="#ee6a94", ears="gills", hat="bow", hair="#f29ab0", outfit="sailor", a="#fffaf5", b="#86c5ee", shoe="#b8405f", eyes="lash", cheer="wink", bounce=3, item="lollipop", chat="wink"),
-    "truffle": dict(kind="raccoon", fur="#aaa6bd", inner="#f2c0d0", ears="round", hat="teacup", hair="#6c6584", outfit="vest", a="#f07fa6", b="#fff0c8", shoe="#3f3344", eyes="sleepy", cheer="wide", bounce=1, item="teapot", chat="sleepy"),
+    "clover": dict(kind="bunny", fur="#f5b3c1", inner="#ffe0e4", ears="half", hat="berrycap", hair="#dd8c9f", outfit="berryalls", a="#ee5d7c", b="#fff4dc", shoe="#c2476f", eyes="open", cheer="joy", bounce=2, item="basket", chat="joy"),
+    "juniper": dict(kind="koala", fur="#b7c2de", inner="#f8c3d3", ears="round", hat="glasses", hair="#8f9cc0", outfit="berryknit", a="#f9b3c6", b="#fffaf2", shoe="#6d5a86", eyes="calm", cheer="wide", bounce=1, item="book", chat="calm"),
+    "nutmeg": dict(kind="bear", fur="#cf9f80", inner="#f8c9b8", ears="round", hat="berryberet", hair="#a97757", outfit="berryalls", a="#f59bb8", b="#fff1dc", shoe="#5d3b46", eyes="calm", cheer="wink", bounce=2, item="shortcake", chat="wink"),
+    "peony": dict(kind="fawn", fur="#efbf92", inner="#f9c9c4", ears="leaf", hat="crown", hair="#cc9463", outfit="berrydress", a="#ffc9d6", b="#ee5d7c", shoe="#d9577f", eyes="lash", cheer="joy", bounce=3, item="bouquet", chat="joy"),
+    "pudding": dict(kind="fox", fur="#f8ab78", inner="#ffe1cb", ears="point", hat="frill", hair="#dc8450", outfit="berryapron", a="#f27a94", b="#fffaf2", shoe="#a85a3c", eyes="open", cheer="wide", bounce=2, item="shortcake", chat="wide"),
+    "sorbet": dict(kind="cat", fur="#cbb5ee", inner="#f9c6dc", ears="point", hat="phones", hair="#a388d0", outfit="berryknit", a="#fff1dc", b="#ee5d7c", shoe="#7f62a6", eyes="sleepy", cheer="joy", bounce=1, item="milk", chat="shut"),
+    "taffy": dict(kind="axolotl", fur="#fcc3cf", inner="#ee6a94", ears="gills", hat="bow", hair="#f29ab0", outfit="berrydress", a="#ee5d7c", b="#fffaf5", shoe="#b8405f", eyes="lash", cheer="wink", bounce=3, item="jam", chat="wink"),
+    "truffle": dict(kind="raccoon", fur="#aaa6bd", inner="#f2c0d0", ears="round", hat="berrycap", hair="#6c6584", outfit="berryapron", a="#f9a3bf", b="#fffaf2", shoe="#3f3344", eyes="sleepy", cheer="wide", bounce=1, item="teapot", chat="sleepy"),
     "courier": dict(kind="chick", fur="#ffe08a", inner="#ffe08a", ears="none", hat="cap", hair="#f5b94e", outfit="hoodie", a="#ee6a94", b="#ffe3ec", shoe="#6d3348", eyes="open", cheer="joy", bounce=2),
 }
 
@@ -68,7 +68,8 @@ def mix(c, to, t):
 
 
 class Canvas:
-    def __init__(self):
+    def __init__(self, ink=INK):
+        self.ink = ink
         self.im = Image.new("RGBA", (N, N))
         self.d = ImageDraw.Draw(self.im)
 
@@ -81,7 +82,7 @@ class Canvas:
             ring = m
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 ring = ImageChops.lighter(ring, ImageChops.offset(m, dx, dy))
-            self.im.paste(rgb(INK) + (255,), mask=ring)
+            self.im.paste(rgb(self.ink) + (255,), mask=ring)
         self.im.paste(rgb(color) + (255,), mask=m)
         if shade:
             dark = ImageChops.subtract(m, ImageChops.offset(m, -1, -2))
@@ -120,6 +121,13 @@ class Canvas:
 def flower(c, x, y, petal="#fff4f8", heart="#f6c453"):
     c.part(petal, lambda d: (d.rectangle((x - 1, y - 2, x + 1, y + 2), fill=1), d.rectangle((x - 2, y - 1, x + 2, y + 1), fill=1)), shade=False)
     c.px(heart, (x, y))
+
+
+def berry(c, x, y):
+    """A strawberry, its middle at (x, y)."""
+    c.part("#ee4f6d", lambda d: d.polygon([(x - 2, y - 1), (x + 2, y - 1), (x + 1, y + 2), (x, y + 3), (x - 1, y + 2)], fill=1), shade=False)
+    c.bar("#63b57a", x - 2, y - 2, x + 2, y - 2)
+    c.px("#ffe9a8", (x - 1, y), (x + 1, y + 1))
 
 
 def bow(c, x, y, color, s=4):
@@ -165,7 +173,7 @@ def ear(c, k, hx, hy, side, kind, swing, turn):
 def markings(c, k, hx, hy, turn):
     """What tells the animals apart besides their ears, under the face."""
     kind, x, y = k["kind"], hx + (0, 4, 7)[turn], hy + 3
-    gap = 6 if turn < 1 else 5
+    gap = 7 if turn < 1 else 6
     if kind == "raccoon":
         for ex in ((x - gap, x + gap) if turn < 2 else (x + 2,)):
             c.oval(k["hair"], ex, y, 4, 3, shade=False, outline=False)
@@ -205,7 +213,7 @@ def tail(c, k, x, y, turn):
 
 def face(c, k, hx, hy, turn, eyes, mouth):
     x, y = hx + min(turn, 1) * 4, hy + 3
-    gap = 6 if turn < 1 else 5
+    gap = 7 if turn < 1 else 6
     spots = [(x - gap, -1), (x + gap, 1)]
     if turn >= 2:
         spots = [(x, -1), (x + 5, 1)]
@@ -215,19 +223,21 @@ def face(c, k, hx, hy, turn, eyes, mouth):
         if eyes == "wink":
             kind = "shut" if s > 0 else "open"
         if kind in ("open", "lash", "wide", "calm"):
-            h = 4 if kind != "calm" else 3
-            c.bar("#3a2036", ex - 1, y + 2 - h, ex + 1 - (turn >= 2 and s > 0), y + 1)
-            c.px("#ffffff", (ex - 1, y + 2 - h))
-            c.px("#a8748f", (ex + (turn < 2 or s < 0), y + 1))
+            far = turn >= 2 and s > 0  # seen from the side, the far eye is narrower
+            c.bar("#3a2036", ex - 1, y - 3, ex + 1 - far, y + 1)
+            c.bar("#3a2036", ex - 2 + far, y - 2, ex + 1 - far, y)
+            c.px("#ffffff", (ex - 1, y - 2))
+            c.px("#c98aa8", (ex + (not far), y + 1))
             if kind == "wide":
-                c.px("#ffffff", (ex, y - 2), (ex - 1, y - 1), (ex + 1, y + 1))
+                c.px("#ffffff", (ex + 1, y), (ex - 1, y + 1))
             if kind == "lash":
-                c.px("#3a2036", (ex + s * 2, y - 1))
+                c.px("#3a2036", (ex + s * 2, y - 2), (ex + s * 3, y - 3))
             if kind == "calm":
-                c.bar(k["hair"], ex - 1, y - 4, ex + 1, y - 4)
+                c.px(k["hair"], (ex, y - 5), (ex + s, y - 5))
         elif kind == "sleepy":
-            c.bar("#3a2036", ex - 2, y, ex + 2, y)
-            c.bar("#3a2036", ex - 1, y + 1, ex + 1, y + 1)
+            c.bar("#3a2036", ex - 1, y - 1, ex + 1 - (turn >= 2 and s > 0), y + 1)  # small and round, under a soft lid
+            c.px("#ffffff", (ex - 1, y - 1))
+            c.bar(k["hair"], ex - 1, y - 3, ex + 1, y - 3)
         elif kind == "shut":
             c.bar("#3a2036", ex - 1, y + 1, ex + 1, y + 1)
             c.px("#3a2036", (ex - 2, y), (ex + 2, y))
@@ -267,8 +277,8 @@ def face(c, k, hx, hy, turn, eyes, mouth):
     elif mouth == "o":
         c.bar("#8c2f4c", x, y + 5, x + 1, y + 6)
     elif mouth == "smile":
-        c.bar(INK, x - 1, y + 5, x + 1 + (turn < 1), y + 5)
-        c.px(INK, (x - 2, y + 4), (x + 2 + (turn < 1), y + 4))
+        c.bar(INK, x, y + 5, x + (turn < 1), y + 5)
+        c.px(INK, (x - 1, y + 4), (x + 1 + (turn < 1), y + 4))
     else:
         c.bar(INK, x, y + 5, x + 1, y + 5)
 
@@ -282,7 +292,7 @@ def hat(c, k, hx, hy, turn):
         c.bar("#ec6f98", hx + 5, hy - 7, hx + 8, hy - 6)
     elif kind == "glasses":
         x, y = hx + min(turn, 1) * 4, hy + 4
-        gap = 6 if turn < 1 else 5
+        gap = 7 if turn < 1 else 6
         a, b = ((x - gap, x + gap) if turn < 2 else (x - 1, x + 5))
         for ex in (a, b):
             c.d.rectangle((ex - 3, y - 3, ex + 2 + (turn < 2), y + 3), outline=rgb("#c94f7c") + (255,))
@@ -308,6 +318,19 @@ def hat(c, k, hx, hy, turn):
         c.poly("#fffaf2", [(x - 5, hy - 16), (x + 5, hy - 16), (x + 3, hy - 10), (x - 3, hy - 10)])
         c.bar("#c98a5c", x - 4, hy - 16, x + 4, hy - 16)
         c.bar("#ec6f98", x - 1, hy - 13, x + 1, hy - 12)
+    elif kind == "berrycap":
+        c.part("#ee5d7c", lambda d: d.pieslice((hx - 8 - t, hy - 16, hx + 8 - t, hy - 1), 180, 360, fill=1))
+        c.px("#ffe9a8", *((hx + dx - t, hy + dy) for dx, dy in ((-5, -10), (-2, -11), (2, -11), (5, -10))))
+        c.poly("#74c28a", [(hx - 6 - t, hy - 14), (hx - t, hy - 16), (hx + 6 - t, hy - 14), (hx + 3 - t, hy - 13), (hx - t, hy - 12), (hx - 3 - t, hy - 13)], shade=False)
+        c.rect("#4f9a68", hx - t, hy - 18, hx - t, hy - 17, shade=False)
+    elif kind == "berryberet":
+        c.oval("#fff1dc", hx - 2 - t, hy - 10, 11, 4)
+        berry(c, hx + 4 - t, hy - 11)
+    elif kind == "frill":
+        for dx in (-8, -4, 0, 4, 8):
+            c.oval("#fffaf5", hx + dx - t, hy - 10 + abs(dx) // 4, 2, 2)
+        c.bar("#f27aa2", hx - 8 - t, hy - 7, hx + 8 - t, hy - 7)
+        berry(c, hx - t, hy - 10)
     elif kind == "nightcap":
         c.poly(k["a"], [(hx - 8 - t, hy - 8), (hx + 8 - t, hy - 8), (hx + 3 - t, hy - 15), (hx - 11 - t, hy - 12)])
         c.oval("#fffaf5", hx - 12 - t, hy - 11, 1.5, 1.5, shade=False)
@@ -338,6 +361,10 @@ def hat(c, k, hx, hy, turn):
             c.poly("#3f8f68", [(hx - t, hy - 9), (hx - t + s * 8, hy - 13), (hx - t + s * 8, hy - 8)])
         c.oval("#e0405f", hx - t - 1, hy - 10, 1.5, 1.5, shade=False)
         c.oval("#e0405f", hx - t + 2, hy - 11, 1.5, 1.5, shade=False)
+    elif kind == "towel":
+        c.rect("#fffaf5", hx - 8 - t, hy - 12, hx + 8 - t, hy - 8)
+        c.bar("#f27aa2", hx - 5 - t, hy - 12, hx - 4 - t, hy - 8)
+        c.bar("#f27aa2", hx + 4 - t, hy - 12, hx + 5 - t, hy - 8)
     elif kind == "cap":
         c.part("#e0527f", lambda d: d.pieslice((hx - 12 - t, hy - 16, hx + 11 - t, hy + 4), 180, 360, fill=1))
         c.rect("#b83a64", hx - 10 + turn * 8, hy - 6, hx + 10 + turn * 4, hy - 5, shade=False)
@@ -348,7 +375,7 @@ def torso(c, k, x, y, turn):
     """Clothes on the body, y its top edge."""
     o, a, b = k["outfit"], k["a"], k["b"]
     f = round(turn * 2)
-    flare = {"dress": 8, "sailor": 7, "apron": 7}.get(o, 6)
+    flare = {"dress": 8, "berrydress": 8, "sailor": 7, "apron": 7}.get(o, 6)
     if turn >= 2:
         flare -= 2
     shape = [(x - 5, y), (x + 5, y), (x + flare, y + 11), (x - flare, y + 11)]
@@ -381,6 +408,24 @@ def torso(c, k, x, y, turn):
         c.poly(b, [(x - 5, y), (x + 5, y), (x + f, y + 4)], outline=False)
         c.bar(b, x - flare + 1, y + 7, x + flare - 1, y + 11)
         c.bar("#f9a9c2", x - flare + 1, y + 10, x + flare - 1, y + 10)
+    elif o == "berryalls":
+        c.poly(b, shape)
+        c.poly(a, [(x - 4 + f, y + 4), (x + 4 + f, y + 4), (x + flare, y + 11), (x - flare, y + 11)], outline=False)
+        c.bar(a, x - 4 + f, y, x - 3 + f, y + 4)
+        c.bar(a, x + 3 + f, y, x + 4 + f, y + 4)
+        berry(c, x + f, y + 7)
+    elif o == "berryknit":
+        berry(c, x + f, y + 5)
+        c.bar(b, x - flare + 1, y + 10, x + flare - 1, y + 11)
+        c.bar(b, x - 3 + f, y, x + 3 + f, y + 1)
+    elif o == "berrydress":
+        c.bar(b, x - flare + 1, y + 10, x + flare - 1, y + 11)
+        c.bar(b, x - 4 + f, y, x + 4 + f, y + 1)
+        c.bar("#63b57a", x - 5, y + 4, x + 5, y + 4)
+        c.px("#ffe9a8" if a == "#ee5d7c" else "#ee4f6d", (x - 5, y + 7), (x - 2, y + 8), (x + 1, y + 6), (x + 4, y + 8))
+    elif o == "berryapron":
+        c.poly(b, [(x - 3 + f, y + 2), (x + 3 + f, y + 2), (x + 5 + f, y + 10), (x - 5 + f, y + 10)], outline=False)
+        berry(c, x + f, y + 6)
     elif o == "pajamas":
         spots = [(x - 4, y + 3), (x + 4, y + 4), (x - 2, y + 7), (x + 5, y + 9), (x - 5, y + 10)]
         if k["print"] == "stripes":
@@ -426,6 +471,25 @@ def held(c, kind, x, y):
         c.poly("#f7a8c0", [(x + 2, y - 2), (x - 5, y - 5), (x - 5, y - 4)])
         c.rect("#f27aa2", x - 1, y - 3, x + 4, y + 3)
         c.px("#8fd0f5", (x - 7, y - 3), (x - 6, y - 1), (x - 7, y + 1))
+    elif kind == "basket":
+        c.d.arc((x - 5, y - 7, x + 5, y + 5), 180, 360, fill=rgb("#a86f4c") + (255,))
+        for dx in (-3, 1):
+            c.oval("#ee4f6d", x + dx, y - 2, 1.5, 1.5, shade=False)
+        c.poly("#e0b183", [(x - 5, y), (x + 4, y), (x + 3, y + 4), (x - 4, y + 4)])
+    elif kind == "shortcake":
+        c.rect("#fffaf2", x - 4, y - 3, x + 4, y + 3)
+        c.bar("#ffd9a0", x - 4, y, x + 4, y + 1)
+        c.bar("#f27aa2", x - 4, y - 1, x + 4, y - 1)
+        c.oval("#ee4f6d", x, y - 5, 1.5, 1.5, shade=False)
+    elif kind == "milk":
+        c.rect("#ffc1d0", x - 3, y - 4, x + 2, y + 4)
+        c.bar("#fffaf5", x - 3, y - 4, x + 2, y - 3)
+        c.bar("#ee4f6d", x - 1, y, x, y + 1)
+        c.bar("#f27aa2", x + 1, y - 8, x + 1, y - 5)
+    elif kind == "jam":
+        c.rect("#e8395c", x - 3, y - 2, x + 3, y + 4)
+        c.rect("#fff1dc", x - 3, y - 5, x + 3, y - 4, shade=False)
+        c.bar("#fffaf5", x - 1, y, x + 1, y + 2)
     elif kind == "book":
         c.rect("#fffaf2", x - 4, y - 4, x + 4, y + 2, shade=False)
         c.rect("#c94f7c", x - 4, y - 3, x + 4, y + 3)
@@ -463,13 +527,13 @@ def held(c, kind, x, y):
 def draw(k, turn=0, jump=0, squash=0, sway=0, swing=0, tilt=0, hands=None, over=False,
          feet=None, seat=False, eyes=None, mouth="smile", cup=None, item=None, drop=0, snooze=0):
     """One frame. hands/feet are offsets from the point between the feet; swing moves the ears."""
-    c = Canvas()
+    c = Canvas(mixhex(k["hair"], "#4b1f3c", 0.62))
     g = GROUND - 1 - jump
     x = CX
     top = g - 16 + squash  # of the torso
     hx, hy = x + sway + (2 if seat else 0), top - 8 + tilt
     hands = hands or ((-9, -6), (9, -6))
-    sleeve = k["b"] if k["outfit"] in ("overalls", "vest") else k["a"]
+    sleeve = k["b"] if k["outfit"] in ("overalls", "vest", "berryalls") else k["a"]
     up = k["ears"]
     kinds = {"half": ("up", "lop")}.get(up, (up, up))
 
@@ -499,11 +563,12 @@ def draw(k, turn=0, jump=0, squash=0, sway=0, swing=0, tilt=0, hands=None, over=
     arm(0)
     if not turn:
         arm(1)
-    c.oval(k["fur"], hx, hy, 14, 11)
+    c.part(k["fur"], lambda d: (d.ellipse((hx - 14, hy - 11, hx + 14, hy + 10), fill=1), d.ellipse((hx - 15, hy - 5, hx + 15, hy + 11), fill=1)))
     if k["kind"] not in ("axolotl", "chick", "koala"):
         c.oval(mixhex(k["fur"], "#ffffff", 0.45), hx + (0, 4, 8)[turn], hy + 7, 4, 2.5, shade=False, outline=False)
-    tx = hx + turn * 2
-    c.poly(k["hair"], [(tx - 3, hy - 9), (tx + 3, hy - 9), (tx + 1, hy - 5), (tx - 1, hy - 7), (tx - 2, hy - 5)], shade=False, outline=False)
+    if k["kind"] != "cat":
+        tx = hx + turn * 2
+        c.px(k["hair"], (tx - 1, hy - 9), (tx - 1, hy - 8), (tx + 1, hy - 9), (tx + 1, hy - 8), (tx + 1, hy - 7))
     markings(c, k, hx, hy, turn)
     face(c, k, hx, hy, turn, eyes or k["eyes"], mouth)
     for i, kind in enumerate(kinds):
@@ -545,15 +610,18 @@ def frames(k):
     cups = [(8, -7), (9, -8), (10, -8), (10, -11), (9, -15), (8, -17), (9, -15), (10, -10), (10, -8)]
     if "item" not in k:  # the courier only ever walks
         return out
-    out["drink"] = [draw(k, turn=1, swing=wave(i, 9, 1), hands=((-8, -6), (p[0] - 2, p[1] + 1)), cup=p if i else None,
+    out["drink"] = [draw(k, turn=1, sway=(0, -1, -1, 0, 0, 0, 0, 1, 1)[i], swing=wave(i, 9, 2), hands=((-8, -6), (p[0] - 2, p[1] + 1)), cup=p if i else None,
                          item=(-11, -8 - (i in (2, 3))), eyes=("shut" if 4 <= i <= 6 else "joy" if i == 7 else k["chat"]), mouth="puff" if 5 <= i <= 7 else "flat" if i == 4 else "smile", tilt=-1 if 4 <= i <= 6 else 0)
                     for i, p in enumerate(cups)]
-    out["type"] = [draw(k, turn=1, squash=min(i, 3), seat=i >= 3, tilt=(i % 3 == 1) * 1, swing=wave(i, 4, 1),
+    out["lounge"] = [draw(k, turn=1, seat=True, sway=(0, -1, -1, 0, 0, 0, 0, 1, 1)[i], swing=wave(i, 9, 2), hands=((-6, -8), (p[0], p[1] - 1)), cup=(p[0] + 2, p[1] - 2),
+                          item=(-10, -9 - (i in (2, 3))), eyes=("shut" if 4 <= i <= 6 else "joy" if i == 7 else k["chat"]), mouth="puff" if 5 <= i <= 7 else "flat" if i == 4 else "smile", tilt=-1 if 4 <= i <= 6 else 0)
+                     for i, p in enumerate(cups)]
+    out["type"] = [draw(k, turn=1, squash=min(i, 3), seat=i >= 3, tilt=(i % 3 == 1) * 1, sway=(0, 0, 0, 0, 0, 0, -1, 0, 1, 0)[i], swing=wave(i, 4, 2),
                         hands=((9 if i >= 3 else -6, -7 - (i % 2)), (12 if i >= 3 else 8, -8 + (i % 2) * 2)), over=False,
                         eyes=face_, mouth="open" if face_ == "joy" else "smile")
                    for i, face_ in [(n, None) for n in range(10)] + [(6, "shut"), (8, "joy")]]
     hop = [0, 0, 0, 2, 4, 5, 4, 2, 0]
-    out["cheer"] = [draw(k, jump=hop[i], squash=1 if i == 1 else 0, swing=0 if i < 2 else wave(i, 4, b),
+    out["cheer"] = [draw(k, jump=hop[i], squash=(0, 1, 2, 0, 0, 0, 0, 1, 2)[i], swing=0 if i < 2 else wave(i, 4, b),
                          hands=((-9, -6), (9, -6)) if i < 2 else ((-17, -15 - i % 2 * 3), (17, -18 + i % 2 * 3)), over=i > 1,
                          feet=((-4, 0), (4, 0)) if hop[i] == 0 else ((-7, 1), (7, 1)), eyes=k["cheer"] if i > 1 else None,
                          mouth="open" if i > 1 else "smile") for i in range(9)]
@@ -564,6 +632,22 @@ def frames(k):
                        eyes=None if i == 0 else "sleepy" if i < 3 else "shut", mouth="flat" if i < 6 else "o",
                        item=(-1, -5) if i > 3 else None, snooze=max(0, i - 4)) for i in range(9)]
     return out
+
+
+def tucked(im):
+    """Only the head: the rest is under a quilt or the foam."""
+    im.paste((0, 0, 0, 0), (0, GROUND - 11, N, N))
+    return im
+
+
+def asleep(k):
+    """In bed: breathing slowly, a bubble at the nose."""
+    return [tucked(draw(k, tilt=(0, 0, 1, 1, 1, 0)[i], eyes="shut", mouth="o" if i in (2, 3, 4) else "flat", snooze=(0, 1, 2, 3, 2, 1)[i])) for i in range(6)]
+
+
+def bathing(k):
+    """In the bath: swaying, humming."""
+    return [tucked(draw(k, sway=wave(i, 8, 1), tilt=i % 4 // 2, swing=wave(i, 8, 1), eyes="shut" if i < 3 else "joy", mouth="o" if i in (4, 5) else "smile")) for i in range(8)]
 
 
 def main():
@@ -577,7 +661,11 @@ def main():
     for who, k, folder in everyone:
         os.makedirs(folder)
         draw(k).save(os.path.join(folder, "south.png"))
-        for anim, ims in frames(k).items():
+        clips = frames(k)
+        if folder == os.path.join(OUT, who) and who in WEAR["pajamas"]:  # the same whatever they wear by day
+            clips["sleep"] = asleep({**k, **WEAR["pajamas"][who], "outfit": "pajamas"})
+            clips["bath"] = bathing({**k, "hat": "towel"})
+        for anim, ims in clips.items():
             if who == "courier" and anim != "walk":
                 continue
             os.makedirs(os.path.join(folder, anim))
