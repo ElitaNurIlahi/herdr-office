@@ -33,7 +33,7 @@ export function windowPane(x, y, w, h, sky, weather, k = 0) {
     .child(div().absolute().left(0).top(0).w(w).h(h).rounded(6).bg(TRIM).border_1().border_color(TRIM_SHADE))
     .child(glass).child(drape(true)).child(drape(false)).child(valance)
     .child(div().absolute().left(-6).top(h - 4).w(w + 12).h(7).rounded(3).bg(TRIM).border_1().border_color(TRIM_SHADE))
-    .child(A.still(pot, w - A.w(pot) - 16, h - 3));
+    .child(A.still(pot, w - A.w(pot, A.WALL) - 16, h - 3, A.WALL));
 }
 
 // A small puffy cloud at (x, y).
@@ -69,9 +69,9 @@ function weatherIn(kind, w, h) {
 
 // A framed picture, with a brass plate under it when it has something to say.
 export function picture(x, y, [name, caption]) {
-  const w = A.w(name), h = A.h(name);
+  const w = A.w(name, A.WALL), h = A.h(name, A.WALL);
   return div().absolute().left(x).top(y).w(w).flex().flex_col().items_center()
-    .child(div().relative().w(w).h(h).child(A.still(name, 0, h)))
+    .child(div().relative().w(w).h(h).child(A.still(name, 0, h, A.WALL)))
     .when(Boolean(caption), (el) => el.child(div().mt(3).px(4).py(1).rounded(3).bg("#ffd0de").border_1().border_color("#e58bab")
       .flex().flex_col().items_center().text_size(7).font_bold().text_color("#7a3f58").whitespace_nowrap()
       .children(caption.split("\n").map((l) => div().child(l)))));
@@ -81,13 +81,13 @@ export function picture(x, y, [name, caption]) {
 export const against = (name, x, base) => A.still(name, x, base);
 
 // A plant hanging from the ceiling.
-export const hanging = (name, x) => A.still(name, x, A.h(name));
+export const hanging = (name, x) => A.still(name, x, A.h(name, A.WALL), A.WALL);
 
 // The cat clock: the time where its hands would be.
 export function clock(x, y, text) {
-  const S = A.S;
-  return div().absolute().left(x).top(y).w(A.w("clock-cat")).h(A.h("clock-cat"))
-    .child(A.still("clock-cat", 0, A.h("clock-cat")))
+  const S = A.WALL;
+  return div().absolute().left(x).top(y).w(A.w("clock-cat", S)).h(A.h("clock-cat", S))
+    .child(A.still("clock-cat", 0, A.h("clock-cat", S), S))
     .child(div().absolute().left(3 * S).top(9 * S).w(17 * S).h(11 * S).flex().items_center().justify_center()
       .text_size(S >= 3 ? 11 : 8).font_bold().text_color(INK).child(text));
 }
@@ -124,14 +124,14 @@ function face(who, w, h, s) {
 // A gold-framed portrait of the busiest agent.
 export function portrait(x, y, h, who) {
   const inner = Math.min(h - 30, 56);
-  return div().absolute().left(x - 6).top(y).w(96).flex().flex_col().items_center().gap(2)
+  return div().absolute().left(x - 18).top(y).w(120).flex().flex_col().items_center().gap(2)
     .child(div().relative().w(72).h(inner + 8).rounded(6).bg("#f7a3be").border_2().border_color("#d9648a")
       .child(div().absolute().left(4).top(4).w(60).h(inner - 4).rounded(3).overflow_hidden().bg("#fff0f5")
         .child(who ? face(who.who, 60, inner - 4, 2) : div().size_full().flex().items_center().justify_center().text_size(18).text_color("#e58bab").child("?")))
       .child(A.still("t-star", 72 - A.w("t-star") + 5, A.h("t-star") - 6)))
-    .child(div().w(96).py(1).rounded(4).bg("#ffd0de").border_1().border_color("#e58bab").flex().flex_col().items_center().text_color("#7a3f58")
+    .child(div().w(120).py(1).rounded(4).bg("#ffd0de").border_1().border_color("#e58bab").flex().flex_col().items_center().text_color("#7a3f58")
       .child(div().text_size(7).font_bold().child("EMPLOYEE OF THE MONTH"))
-      .child(div().max_w(90).truncate().text_size(8).child(who?.name ?? "vacant")));
+      .child(div().max_w(112).truncate().text_size(8).child(who?.name ?? "vacant")));
 }
 
 // A call on the wall with everyone working from another machine: each tile shows how

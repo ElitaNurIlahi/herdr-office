@@ -25,6 +25,9 @@ const GRAD_BOW = 2500;
 const COUCH_SEATS = 2;
 const MIN_DESKS = 3;
 const FRONT_ROW = 6;
+const CROWD = 28; // sprite px between people gathered on the same side of the cooler
+const MARGIN = 12; // px kept free on either side of the room
+const MIN_SCALE = 1.4; // px per art unit: below this the extras go instead of shrinking more
 const DAY = 86400000;
 const CHAT = ["…", "🫖", "lgtm", "standup?", "🍰", "ship it", "nice", "brb", "tabs > spaces", "🌸", "tea time?", "hmm"];
 const PIZZA_CHAT = ["🍕", "nom", "pizza!", "🍕", "best day", "nom nom"];
@@ -72,6 +75,7 @@ function season(d) {
 }
 
 const rotate = (list, n) => list.map((_, i) => list[(i + n) % list.length]);
+const roomWidth = (pieces) => pieces.reduce((n, p) => n + p.w + p.gap, 0);
 const clock = (d) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
 const remote = (address) => address.includes("/");
 // At a desk you sit and type unless there's news: done and blocked stand up.
@@ -216,26 +220,42 @@ export default class Office extends View {
     return this.at[key];
   }
 
-  // Where everything stands. The room is laid out left to right and centered; when the
-  // strip is too narrow for all of it, the extras by the door and the couch go first.
+  // The room left to right, at the current scale: each piece's width and the gap after it.
+  // `drop`: the order in which extras go when there's no room even at the smallest scale.
+  pieces(deskCount) {
+    const front = Math.min(deskCount, FRONT_ROW);
+    const back = Math.max(0, deskCount - FRONT_ROW);
+    const desksW = Math.max(front, back ? back + 0.5 : 0) * A.SLOT * A.P;
+    return [
+      ["door", A.w("door"), 6], ["umbrellas", A.w("umbrellas"), 6, 3], ["plantL", A.w("fig"), 4],
+      ["desks", desksW, 10], ["counter", A.w("counter"), 30], ["cooler", A.w("cooler"), 30],
+      ["couch", A.w("couch-lavender"), 6], ["lamp", A.w("floorlamp"), 6, 2], ["tree", A.w("cattree"), 8, 1],
+      ["plantR", A.w("monstera"), 0],
+    ].map(([key, w, gap, drop = 0]) => ({ key, w, gap: gap * A.S, drop }));
+  }
+
+  // Sets the scale so the whole room is in view: whole sprite pixels by the strip's height
+  // (2px each by default, 3px when it's tall), then smaller if its width or a second row
+  // of desks needs it.
+  fit(W, H, deskCount) {
+    const byHeight = H < 210 ? 3 : H < 330 ? 4 : 6;
+    A.setScale(byHeight);
+    const byWidth = (byHeight * (W - 2 * MARGIN)) / roomWidth(this.pieces(deskCount));
+    const byRows = deskCount > FRONT_ROW ? (H - 52) / 46 : (H - 34) / 38;
+    A.setScale(Math.max(MIN_SCALE, Math.min(byHeight, byWidth, byRows)), byHeight);
+  }
+
+  // Where everything stands, laid out left to right and centered.
   geometry(W, H, deskCount) {
     const P = A.P, S = A.S;
     const floorY = H - 30;
     const wallBottom = floorY - 14 * P;
     const slot = A.SLOT * P;
-    const front = Math.min(deskCount, FRONT_ROW);
-    const back = Math.max(0, deskCount - FRONT_ROW);
-    const desksW = Math.max(front, back ? back + 0.5 : 0) * slot;
-    const row = [
-      ["door", A.w("door"), 6], ["umbrellas", A.w("umbrellas"), 6, 3], ["plantL", A.w("fig"), 4],
-      ["desks", desksW, 10], ["counter", A.w("counter"), 30], ["cooler", A.w("cooler"), 30],
-      ["couch", A.w("couch-lavender"), 6], ["lamp", A.w("floorlamp"), 6, 2], ["tree", A.w("cattree"), 8, 1],
-      ["plantR", A.w("monstera"), 0],
-    ].map(([key, w, gap, drop = 0]) => ({ key, w, gap: gap * S, drop }));
-    const total = () => row.reduce((n, p) => n + p.w + p.gap, 0);
-    for (let d = 3; d > 0 && total() > W - 24; d--) row.splice(row.findIndex((p) => p.drop === d), 1);
+    const row = this.pieces(deskCount);
+    const total = () => roomWidth(row);
+    for (let d = 3; d > 0 && total() > W - 2 * MARGIN + 1; d--) row.splice(row.findIndex((p) => p.drop === d), 1);
     const at = {};
-    let x = Math.max(12, Math.round((W - total()) / 2));
+    let x = Math.max(MARGIN, Math.round((W - total()) / 2));
     for (const p of row) { at[p.key] = x; x += p.w + p.gap; }
     const x0 = at.desks;
     const deskPos = (i) => i < FRONT_ROW
@@ -273,9 +293,8 @@ export default class Office extends View {
     const now = Date.now();
     setAgentOrder(list.map((a) => a.address));
 
-    // Whole sprite pixels where the strip allows: 2px each by default, 3px when it's tall.
-    A.setScale(H < 210 ? 3 : H < 330 ? 4 : 6);
     const deskCount = Math.max(MIN_DESKS, here.length, ...Object.values(this.desk).map((i) => i + 1));
+    this.fit(W, H, deskCount);
     const g = (this.g = this.geometry(W, H, deskCount));
     this.seat(here, g.door, cx);
     this.cast(list);
@@ -305,8 +324,8 @@ export default class Office extends View {
       : { left: g.coolerX - 13 * S, right: g.coolerX + A.w("cooler") + 13 * S };
     chatters.forEach((a, k) => {
       const left = k % 2 === 0;
-      const ring = Math.floor(k / 2) * 20 * S;
-      place[a.address] = { spot: pizzaHere ? "pizza" : "cooler", x: left ? hub.left - ring : hub.right + ring, y: g.floorY, face: left ? 1 : -1 };
+      const ring = Math.floor(k / 2) * CROWD * S;
+      place[a.address] = { spot: pizzaHere ? "pizza" : "cooler", x: left ? hub.left - ring : hub.right + ring, y: g.floorY, face: left ? 1 : -1, row: Math.floor(k / 2) };
     });
     // At a desk you're in the chair beside it.
     for (const a of here) {
@@ -325,7 +344,7 @@ export default class Office extends View {
       return {
         y: at.y, back: g.deskPos(this.desk[a.address]).back, seated, desk: this.desk[a.address],
         sitting: seated && sits(a.status),
-        el: this.person(a, at, g, p.face, tabs[a.tab], alarmed.includes(a)),
+        el: this.person(a, at, g, p.face, tabs[a.tab], alarmed.includes(a), p.row),
       };
     });
     const sitting = new Set(people.filter((p) => p.sitting).map((p) => p.desk));
@@ -399,7 +418,7 @@ export default class Office extends View {
         ? { who: this.who[star.address], name: star.space_name } : null),
       ...(remotes.length ? [(x) => D.videoWall(x + 4, 12, winH + 4, remotes)] : []),
     ];
-    const clockX = zoneX - A.w("clock-cat") - 16;
+    const clockX = zoneX - A.w("clock-cat", A.WALL) - 16;
     const busy = [[g.doorX - 14, g.doorX + A.w("door") + (g.at.umbrellas == null ? 14 : A.w("umbrellas") + 6 * S + 14)], [clockX - 14, zoneX + 164]];
     const furniture = [...WALL_FURNITURE];
     const base = g.wallBase + 2 * S;
@@ -424,11 +443,11 @@ export default class Office extends View {
       if (k % 2 === 1 && specials.length) els.push(specials.shift()(x));
       else if (k % 5 === 4) {
         const pic = PICTURES[pictures++ % PICTURES.length];
-        els.push(D.picture(x + 60 - A.w(pic[0]) / 2, 22, pic));
+        els.push(D.picture(x + 60 - A.w(pic[0], A.WALL) / 2, 22, pic));
       } else els.push(D.windowPane(x, 18, 120, winH, s, weather, windows++));
       const gap = x + 170;
       if (!busy.some(([a, b]) => gap + 30 > a && gap - 30 < b) && gap + 30 < g.end)
-        els.push(D.hanging(HANGING[k % HANGING.length], gap - A.w(HANGING[k % HANGING.length]) / 2));
+        els.push(D.hanging(HANGING[k % HANGING.length], gap - A.w(HANGING[k % HANGING.length], A.WALL) / 2));
       k++;
       // Past the room's right edge the wall packs tight again.
       x = x + 220 > g.end - 60 ? Math.max(x + 136, g.end + 12) : x + 220;
@@ -575,12 +594,13 @@ export default class Office extends View {
 
   plate(a) {
     const focused = a.focused;
-    return div().max_w((A.SLOT - 8) * A.P).h(16).px(5).gap(4).rounded(8).flex().items_center()
+    return div().max_w(A.SLOT * A.P - 8).h(16).px(5).gap(4).rounded(8).flex().items_center()
       .bg(focused ? "#fff3f7" : "#7a3f5899").text_size(10).text_color(focused ? "#7a3f58" : "#fffaf0")
       .child(div().size(6).flex_none().rounded_full().bg(STATUS[a.status] ?? STATUS.idle))
       .child(this.spaceTile(a.space))
       .when(remote(a.address), (el) => el.child(div().flex_none().text_size(9).text_color("#fffaf0").child("🎧")))
-      .child(div().truncate().child(a.space_name + (a.tab_name ? ` · ${a.tab_name}` : "")));
+      .child(div().truncate().child(a.space_name))
+      .when(Boolean(a.tab_name), (el) => el.child(div().flex_none().max_w(60).truncate().child(`· ${a.tab_name}`)));
   }
 
   // One intern in its box: an animal in a necktie, with whatever it's wearing or holding.
@@ -689,7 +709,7 @@ export default class Office extends View {
       .when(!walking, (el) => el.child(this.bubble((A.BOX_H - A.HEAD) * A.S - 20, "#e8604f").child("pizza! 🍕")));
   }
 
-  person(a, at, g, placeFace, tab, alarmed) {
+  person(a, at, g, placeFace, tab, alarmed, row = 0) {
     const S = g.S;
     const who = this.who[a.address];
     const napping = at.spot === "couch";
@@ -711,7 +731,8 @@ export default class Office extends View {
       .loop("top", { from: (A.BOX_H - 46 + k * 2) * S - lift, to: (A.BOX_H - 36 + k * 2) * S - lift, period: 900 + k * 300, easing: "ease-in" })) : [];
 
     const pal = A.hashOf(a.address);
-    const top = (A.BOX_H - A.HEAD) * S - 20 - lift;
+    // In a crowd, each pair's bubbles go a line higher so they can all be read.
+    const top = (A.BOX_H - A.HEAD) * S - 20 - lift - Math.min(row, 3) * 18;
     at.lift = lift;
     let bubble = null;
     if (walking) bubble = null;
@@ -749,7 +770,7 @@ export default class Office extends View {
     const c = this.cat;
     const onDesk = c.goal === "sleep";
     const pos = onDesk ? g.deskPos(c.desk) : null;
-    const x = onDesk ? pos.x + (A.DESK.x + 16) * S : (c.x ?? g.couchX - 20 * S);
+    const x = onDesk ? pos.x + (A.DESK.x + 16) * S : Math.min(c.x ?? g.couchX - 20 * S, g.end - 20 * S);
     const y = onDesk ? pos.y - A.surface(c.desk) + 4 * S : g.floorY + 2 * S;
     const at = this.walk("cat", `${c.goal}-${c.desk}-${c.since}`, x, y, CAT_SPEED, cx);
     const walking = Date.now() < at.until;

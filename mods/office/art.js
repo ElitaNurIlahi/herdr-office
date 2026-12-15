@@ -9,7 +9,9 @@ export { SIZE, CAST };
 // px per art unit, and per sprite pixel (half a unit). The scene sets them from its height.
 export let P = 4;
 export let S = 2;
-export const setScale = (p) => { P = p; S = p / 2; };
+// Things hung on the wall keep their own size (px per sprite pixel) when the room shrinks to fit.
+export let WALL = 2;
+export const setScale = (p, wall = p) => { P = p; S = p / 2; WALL = wall / 2; };
 
 const file = (name, ext) => `mods/office/assets/${name}.${ext}`;
 

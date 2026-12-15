@@ -15,7 +15,7 @@ The window is Herdr's default arrangement with one strip added. From top to bott
 
 On the left is Herdr's sidebar, with the spaces list only. The agents list is gone because the office shows the agents.
 
-The office is drawn with pixel-art sprites: soft pastel furniture with dark outlines, rabbit coworkers, a cat, with bows, flowers and teacups. One art unit is `P` px and one sprite pixel is half a unit: `P` is 3 below 210px of strip height, 4 up to 330px and 6 above, so a sprite pixel is a whole 2px or 3px on screen except in the shortest strip. The floor line sits 30px above the strip's bottom edge.
+The office is drawn with pixel-art sprites: soft pastel furniture with dark outlines, rabbit coworkers, a cat, with bows, flowers and teacups. One art unit is `P` px and one sprite pixel is half a unit: `P` is at most 3 below 210px of strip height, 4 up to 330px and 6 above, and shrinks further until the whole room fits the strip's width, so nothing is cut off however many agents are in. The floor line sits 30px above the strip's bottom edge.
 
 - **Wall.** Pink `#fde4ec`, with a wainscot band `#fbcfdd` 9 units tall (thin slats every 28px) and a baseboard `#d98aa5`. Along it run, left to right over the room:
   - windows 120px wide with white trim, pastel curtains and a potted flower on the sill
@@ -34,7 +34,7 @@ The office is drawn with pixel-art sprites: soft pastel furniture with dark outl
   - the kitchen: a counter with a steaming coffee machine, mugs and donuts; a water cooler on a round pink rug; a pink couch
   - a floor lamp, a cat tree with a food bowl and a ball of yarn, and a monstera with a face on its pot
 
-  When the strip is too narrow, the umbrella stand, the lamp and the cat tree go, in that order. When it's wider than the room, the wall on either side fills with furniture and more windows, alternating: a bookshelf, a fish tank, a claw machine, a vending machine, a fridge, an arcade cabinet and so on.
+  When the strip is too narrow even at the smallest scale (`MIN_SCALE`), the umbrella stand, the lamp and the cat tree go, in that order. When it's wider than the room, the wall on either side fills with furniture and more windows, alternating: a bookshelf, a fish tank, a claw machine, a vending machine, a fridge, an arcade cabinet and so on.
 - **Desks.** At least 3. Past 6 agents, a second row appears half a slot over and 10 units further back. Desks come in six colors, and the cat-eared swivel chairs in four. Each desk has:
   - a monitor with a gold desk bell and a small toy on top (a duck, a teapot, a flower…)
   - a keyboard, and a teacup with a heart, colored by the agent's program (`CUPS` in `tools/theme.py`)
