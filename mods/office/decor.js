@@ -4,11 +4,11 @@ import { div } from "gpui-kit";
 import { run } from "herdr";
 import * as A from "./art.js";
 
-const TRIM = "#fffaf2";
-const TRIM_SHADE = "#e6d2b8";
-const INK = "#5b4a5e";
-const PAPER = "#fffdf8";
-const CURTAINS = [["#f9bfd0", "#ee9db5"], ["#bfe8d4", "#98d4b9"], ["#d3c4f5", "#b7a3e8"], ["#fbe3a0", "#f0cd72"]];
+const TRIM = "#fffafc";
+const TRIM_SHADE = "#f0b6c9";
+const INK = "#7a3f58";
+const PAPER = "#fffafc";
+const CURTAINS = [["#f9b3c9", "#ee8fae"], ["#ffd3e0", "#f5afc5"], ["#e6c6f2", "#cfa3e2"], ["#ffe1d6", "#f7bda9"]];
 const SILL_POTS = ["pot-tulip", "pot-sunflower", "pot-succulent"];
 
 // A window: sky and weather behind white trim, curtains tied back, a flower on the sill.
@@ -72,8 +72,8 @@ export function picture(x, y, [name, caption]) {
   const w = A.w(name), h = A.h(name);
   return div().absolute().left(x).top(y).w(w).flex().flex_col().items_center()
     .child(div().relative().w(w).h(h).child(A.still(name, 0, h)))
-    .when(Boolean(caption), (el) => el.child(div().mt(3).px(4).py(1).rounded(3).bg("#f6d98a").border_1().border_color("#d9b45a")
-      .flex().flex_col().items_center().text_size(7).font_bold().text_color("#6b4a1e").whitespace_nowrap()
+    .when(Boolean(caption), (el) => el.child(div().mt(3).px(4).py(1).rounded(3).bg("#ffd0de").border_1().border_color("#e58bab")
+      .flex().flex_col().items_center().text_size(7).font_bold().text_color("#7a3f58").whitespace_nowrap()
       .children(caption.split("\n").map((l) => div().child(l)))));
 }
 
@@ -94,41 +94,42 @@ export function clock(x, y, text) {
 
 export function whiteboard(x, y, rows) {
   return div().absolute().left(x).top(y).w(150)
-    .child(div().w(150).p(6).pt(8).bg(PAPER).border_3().border_color("#c9d3e6").rounded(8)
+    .child(div().w(150).p(6).pt(8).bg(PAPER).border_3().border_color("#f5a9c0").rounded(8)
       .flex().flex_col().text_size(10).font_bold()
       .children(rows.filter(([, , show]) => show !== false).map(([color, text]) => div().text_color(color).child(text))))
-    .child(div().absolute().left(20).bottom(-4).w(110).h(5).rounded(2).bg("#b9c4da"))
+    .child(div().absolute().left(20).bottom(-4).w(110).h(5).rounded(2).bg("#e58bab"))
     .child(div().absolute().left(34).bottom(-2).w(14).h(4).rounded(2).bg("#f08fa8"))
-    .child(div().absolute().left(52).bottom(-2).w(14).h(4).rounded(2).bg("#7fb8f0"))
+    .child(div().absolute().left(52).bottom(-2).w(14).h(4).rounded(2).bg("#c9a4ee"))
     .child(A.still("t-heart", 150 - A.w("t-heart") - 2, A.h("t-heart") - 5))
     .child(A.still("t-star", 150 - A.w("t-heart") - A.w("t-star") - 2, A.h("t-star") - 6));
 }
 
 // "DAYS SINCE LAST INCIDENT", flipped back to a blinking 0 while someone is blocked.
 export function incidentSign(x, y, h, days, now) {
-  return div().absolute().left(x).top(y).w(96).h(Math.min(h, 96)).p(5).bg("#ffe58a").border_3().border_color("#e9b949").rounded(10)
-    .flex().flex_col().items_center().justify_between().text_color("#7a5a16")
+  return div().absolute().left(x).top(y).w(96).h(Math.min(h, 96)).p(5).bg("#ffd9e5").border_3().border_color("#ee8fae").rounded(10)
+    .flex().flex_col().items_center().justify_between().text_color("#7a3f58")
     .child(div().text_size(8).font_bold().child("DAYS SINCE LAST"))
-    .child(div().px(9).rounded(6).bg("#4a3f5c").text_size(24).font_bold().text_color(now ? "#ff8a8a" : "#9dffb4")
+    .child(div().px(9).rounded(6).bg("#5b2f45").text_size(24).font_bold().text_color(now ? "#ff8a8a" : "#9dffb4")
       .child(String(now ? 0 : days)).when(now, (el) => el.loop("opacity", { from: 0.35, to: 1, period: 600 })))
     .child(div().text_size(8).font_bold().child("INCIDENT"));
 }
 
-// A person's face in a box w wide: the top of their portrait sprite, `s` px per sprite pixel.
-function face(who, w, s) {
+// A person's face in the middle of a box w by h, `s` px per sprite pixel. Ears may poke out.
+const FACE = 26; // the middle of the face, in sprite px above the feet
+function face(who, w, h, s) {
   const name = `p-${who}`;
-  return A.still(name, (w - A.w(name, s)) / 2, 2 * s + A.h(name, s), s);
+  return A.still(name, (w - A.w(name, s)) / 2, h / 2 + FACE * s, s);
 }
 
 // A gold-framed portrait of the busiest agent.
 export function portrait(x, y, h, who) {
   const inner = Math.min(h - 30, 56);
   return div().absolute().left(x - 6).top(y).w(96).flex().flex_col().items_center().gap(2)
-    .child(div().relative().w(72).h(inner + 8).rounded(6).bg("#f3cd6a").border_2().border_color("#cf9f3c")
-      .child(div().absolute().left(4).top(4).w(60).h(inner - 4).rounded(3).overflow_hidden().bg("#bfe6f7")
-        .child(who ? face(who.who, 60, 2) : div().size_full().flex().items_center().justify_center().text_size(18).text_color("#ffffff").child("?")))
+    .child(div().relative().w(72).h(inner + 8).rounded(6).bg("#f7a3be").border_2().border_color("#d9648a")
+      .child(div().absolute().left(4).top(4).w(60).h(inner - 4).rounded(3).overflow_hidden().bg("#fff0f5")
+        .child(who ? face(who.who, 60, inner - 4, 2) : div().size_full().flex().items_center().justify_center().text_size(18).text_color("#e58bab").child("?")))
       .child(A.still("t-star", 72 - A.w("t-star") + 5, A.h("t-star") - 6)))
-    .child(div().w(96).py(1).rounded(4).bg("#f6d98a").border_1().border_color("#d9b45a").flex().flex_col().items_center().text_color("#6b4a1e")
+    .child(div().w(96).py(1).rounded(4).bg("#ffd0de").border_1().border_color("#e58bab").flex().flex_col().items_center().text_color("#7a3f58")
       .child(div().text_size(7).font_bold().child("EMPLOYEE OF THE MONTH"))
       .child(div().max_w(90).truncate().text_size(8).child(who?.name ?? "vacant")));
 }
@@ -139,10 +140,10 @@ export function videoWall(x, y, h, remotes) {
   const ring = { working: "#6aa9f0", blocked: "#f07a7a", done: "#7ad68f", idle: "#8a90a0" };
   const tile = (r) => {
     const st = r.status;
-    return div().id(`call-${r.address}`).w(48).h(48).relative().overflow_hidden().rounded(6).bg("#cfe6f5")
+    return div().id(`call-${r.address}`).w(48).h(48).relative().overflow_hidden().rounded(6).bg("#ffe6ee")
       .border_2().border_color(ring[st] ?? ring.idle).cursor_pointer().tooltip(r.title)
       .on_click(() => run("pane.focus", { pane: r.pane }))
-      .child(div().absolute().left(0).top(0).w(44).h(60).child(face(r.who, 44, 1.5))
+      .child(div().absolute().left(0).top(0).w(44).h(60).child(face(r.who, 44, 40, 1.5))
         .when(st === "working", (el) => el.loop("top", { from: 0, to: -2, period: 320 })))
       .when(st === "idle", (el) => el.child(div().absolute().left(0).top(0).size_full().bg("#2a2440").opacity(0.45))
         .child(div().absolute().right(3).top(1).text_size(8).font_bold().text_color("#e4dcff").frames(["z", "zZ", "zZz"], 900)))
@@ -154,10 +155,10 @@ export function videoWall(x, y, h, remotes) {
         .text_size(7).text_color("#ffffff").child(div().truncate().child(r.name)));
   };
   const machines = [...new Set(remotes.map((r) => r.machine))].join(", ");
-  return div().absolute().left(x).top(y).p(4).bg("#4a3f5c").rounded(8).border_2().border_color("#6b5d80").flex().flex_col().gap(3)
+  return div().absolute().left(x).top(y).p(4).bg("#a8486c").rounded(8).border_2().border_color("#f5a9c0").flex().flex_col().gap(3)
     .child(div().flex().items_center().gap(4).max_w(48 * 3 + 6).text_size(8).font_bold()
       .child(div().size(5).flex_none().rounded_full().bg("#ff8a8a").loop("opacity", { from: 0.3, to: 1, period: 1200 }))
-      .child(div().truncate().text_color("#efe8ff").child(`REMOTE · ${machines}`)))
+      .child(div().truncate().text_color("#fff0f5").child(`REMOTE · ${machines}`)))
     .child(div().flex().flex_wrap().gap(3).max_w(48 * 3 + 6).max_h(h - 22).overflow_hidden().children(remotes.slice(0, 6).map(tile)));
 }
 
@@ -166,17 +167,17 @@ export function door(x, base, open) {
   const S = A.S;
   const w = A.w("door"), h = A.h("door");
   return div().absolute().left(x).top(base - h).w(w).h(h)
-    .child(div().absolute().left(w / 2 - 22).top(-24).w(44).h(18).rounded(5).bg("#4fb477").border_2().border_color("#e9fff0")
+    .child(div().absolute().left(w / 2 - 22).top(-24).w(44).h(18).rounded(5).bg("#e8608c").border_2().border_color("#fff0f5")
       .flex().items_center().justify_center().text_size(10).font_bold().text_color("#ffffff").child("EXIT"))
     .child(A.still("door", 0, h))
     .when(open, (el) => el
-      .child(div().absolute().left(4 * S).top(4 * S).w(26 * S).h(54 * S).bg("#3a2c36"))
-      .child(div().absolute().left(4 * S).top(50 * S).w(26 * S).h(8 * S).bg("#5a4650")));
+      .child(div().absolute().left(4 * S).top(4 * S).w(26 * S).h(54 * S).bg("#6b3049"))
+      .child(div().absolute().left(4 * S).top(50 * S).w(26 * S).h(8 * S).bg("#8f4a66")));
 }
 
 export function stringLights(W, y) {
-  const colors = ["#f07a7a", "#f6cf5a", "#7ad68f", "#6aa9f0"];
-  const els = [div().absolute().left(0).top(y).w(W).h(1).bg("#5a7a5a")];
+  const colors = ["#f27aa2", "#fff0a8", "#ffc1d4", "#d7b3ff"];
+  const els = [div().absolute().left(0).top(y).w(W).h(1).bg("#d98aa5")];
   for (let x = 14, k = 0; x < W; x += 28, k++)
     els.push(div().absolute().left(x).top(y + 1).w(5).h(7).rounded(3).bg(colors[k % 4])
       .loop("opacity", { from: k % 2 ? 0.35 : 1, to: k % 2 ? 1 : 0.35, period: 1600 }));

@@ -67,7 +67,7 @@ export const CHAIRS = ["chair-side-pink", "chair-side-sky", "chair-side-mint", "
 export const MONITORS = ["monitor-white", "monitor-pink"];
 // Something small on top of every monitor.
 export const TOYS = [
-  "t-duck", "t-succulent", "t-bunny", "t-dino", "t-cactus", "t-snowglobe", "t-bear", "t-robot", "t-fishbowl",
+  "t-duck", "t-succulent", "t-bunny", "t-flower", "t-teapot", "t-snowglobe", "t-bear", "t-gift", "t-fishbowl",
   "t-sprout", "t-gumball", "t-apple", "t-alarmclock", "t-cupcake", "t-piggy", "t-globe", "t-boba", "t-candle",
 ];
 export const deskOf = (i) => DESKS[i % DESKS.length];

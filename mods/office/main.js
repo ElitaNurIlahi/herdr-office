@@ -26,10 +26,10 @@ const COUCH_SEATS = 2;
 const MIN_DESKS = 3;
 const FRONT_ROW = 6;
 const DAY = 86400000;
-const CHAT = ["…", "☕", "lgtm", "standup?", "🍩", "ship it", "nice", "brb", "tabs > spaces", "🎉", "coffee?", "hmm"];
+const CHAT = ["…", "🫖", "lgtm", "standup?", "🍰", "ship it", "nice", "brb", "tabs > spaces", "🌸", "tea time?", "hmm"];
 const PIZZA_CHAT = ["🍕", "nom", "pizza!", "🍕", "best day", "nom nom"];
-const CODE = ["#7fd1b9", "#f2b866", "#9aa8ff", "#e88fb0"];
-const CONFETTI = ["#e05252", "#e0b43d", "#58b368", "#3d8be0", "#9b6bdc", "#e05c8c"];
+const CODE = ["#ff9dbd", "#ffd9a0", "#d7b3ff", "#ffc9da"];
+const CONFETTI = ["#f27aa2", "#ffd08a", "#ffc1d4", "#fff4f8", "#c9a4ee", "#e0527f"];
 // Pictures on the wall; some have something to say.
 const PICTURES = [["pic-boat", "SHIP IT"], ["pic-cat"], ["pic-rocket", "LGTM"], ["pic-rainbow"], ["pic-heart", "BE KIND TO\nYOUR AGENTS"], ["pic-sun"], ["pic-duck", "push --force?\nno."], ["pic-pizza"]];
 // What fills the wall either side of the room when the strip is wide, in this order.
@@ -347,7 +347,7 @@ export default class Office extends View {
     const hovered = here.find((a) => a.address === this.hovered);
     this.started = true;
 
-    return div().id("office").size_full().relative().overflow_hidden().bg("#f8ecdb")
+    return div().id("office").size_full().relative().overflow_hidden().bg("#fde4ec")
       .on_size_change((size, cx) => { this.size = size; cx.notify(); })
       .children([
         ...this.room(W, H, g, sky(hour), list, all, now, when),
@@ -371,15 +371,15 @@ export default class Office extends View {
     const { P, S, wallBottom, zoneX } = g;
     const rail = wallBottom - 9 * P;
     const els = [
-      div().absolute().left(0).top(rail).w(W).h(9 * P).bg("#f0dcc2"),
-      div().absolute().left(0).top(rail - 3).w(W).h(3).bg("#e0c7a6"),
-      div().absolute().left(0).top(wallBottom - 4).w(W).h(4).bg("#b8906e"),
-      div().absolute().left(0).top(wallBottom).w(W).h(H - wallBottom).bg("#dcae7e"),
+      div().absolute().left(0).top(rail).w(W).h(9 * P).bg("#fbcfdd"),
+      div().absolute().left(0).top(rail - 3).w(W).h(3).bg("#fff6f9"),
+      div().absolute().left(0).top(wallBottom - 4).w(W).h(4).bg("#d98aa5"),
+      div().absolute().left(0).top(wallBottom).w(W).h(H - wallBottom).bg("#f3bccb"),
     ];
-    for (let x = 14; x < W; x += 28) els.push(div().absolute().left(x).top(rail + 4).w(1).h(9 * P - 10).bg("#e6cfb0"));
-    for (let y = wallBottom + 12; y < H; y += 14) els.push(div().absolute().left(0).top(y).w(W).h(1).bg("#cb9c6c"));
+    for (let x = 14; x < W; x += 28) els.push(div().absolute().left(x).top(rail + 4).w(1).h(9 * P - 10).bg("#f4b8cb"));
+    for (let y = wallBottom + 12; y < H; y += 14) els.push(div().absolute().left(0).top(y).w(W).h(1).bg("#e5a2b6"));
     for (let i = 0, y = wallBottom; y < H; i++, y += 14)
-      for (let x = (i % 2) * 60 + 20; x < W; x += 120) els.push(div().absolute().left(x).top(y).w(1).h(13).bg("#cb9c6c"));
+      for (let x = (i % 2) * 60 + 20; x < W; x += 120) els.push(div().absolute().left(x).top(y).w(1).h(13).bg("#e5a2b6"));
 
     // Along the wall. Over the room: windows and pictures, with the incident sign,
     // Employee of the Month and the remote call in the first odd spots, and plants hanging
@@ -479,7 +479,7 @@ export default class Office extends View {
   }
 
   sign(W, g) {
-    return div().absolute().left(W / 2 - 140).top(g.wallBottom - 34).w(280).py(4).rounded(8).bg("#5b4a5e99")
+    return div().absolute().left(W / 2 - 140).top(g.wallBottom - 34).w(280).py(4).rounded(8).bg("#7a3f5899")
       .text_size(11).text_color("#fffaf0").flex().justify_center().child("Nobody's in yet. Start an agent and they'll show up.");
   }
 
@@ -540,13 +540,13 @@ export default class Office extends View {
 
   sticky(branch, left, top) {
     const S = A.S;
-    return div().absolute().left(left).top(top).w(24 * S).h(8 * S).px(2).bg("#fff3a8").rounded(2)
-      .border_1().border_color("#ecd36a").flex().items_center().overflow_hidden()
-      .text_size(7).text_color("#6b5a1e").child(div().truncate().child(branch));
+    return div().absolute().left(left).top(top).w(24 * S).h(8 * S).px(2).bg("#ffe0ea").rounded(2)
+      .border_1().border_color("#f0a0bb").flex().items_center().overflow_hidden()
+      .text_size(7).text_color("#7a3f58").child(div().truncate().child(branch));
   }
 
   ding(left, top) {
-    return div().absolute().left(left).top(top).text_size(10).font_bold().text_color("#d99a1e")
+    return div().absolute().left(left).top(top).text_size(10).font_bold().text_color("#d9457a")
       .child("ding!").loop("opacity", { from: 0, to: 1, period: 640 });
   }
 
@@ -576,7 +576,7 @@ export default class Office extends View {
   plate(a) {
     const focused = a.focused;
     return div().max_w((A.SLOT - 8) * A.P).h(16).px(5).gap(4).rounded(8).flex().items_center()
-      .bg(focused ? "#fff6dd" : "#5b4a5e99").text_size(10).text_color(focused ? "#5b4a5e" : "#fffaf0")
+      .bg(focused ? "#fff3f7" : "#7a3f5899").text_size(10).text_color(focused ? "#7a3f58" : "#fffaf0")
       .child(div().size(6).flex_none().rounded_full().bg(STATUS[a.status] ?? STATUS.idle))
       .child(this.spaceTile(a.space))
       .when(remote(a.address), (el) => el.child(div().flex_none().text_size(9).text_color("#fffaf0").child("🎧")))
@@ -616,7 +616,7 @@ export default class Office extends View {
         ]);
     });
     if (kids.length > shown.length)
-      els.push(div().absolute().left(x0 + 3 * 13 * S + 6 * S).top(pos.y - 14 * g.P).px(4).rounded(6).bg("#5b4a5e99")
+      els.push(div().absolute().left(x0 + 3 * 13 * S + 6 * S).top(pos.y - 14 * g.P).px(4).rounded(6).bg("#7a3f5899")
         .text_size(10).text_color("#fffaf0").child(`+${kids.length - shown.length}`));
     return els;
   }
@@ -638,7 +638,7 @@ export default class Office extends View {
       if (now < gr.start + GRAD_BOW) {
         return [box(gr.x, gr.y + 3 * S)
           .child(div().absolute().size_full().children(this.intern(gr.name, -1, [cap])).loop("top", { from: 0, to: 2 * S, period: 900 }))
-          .child(this.bubble(INTERN_H * S - A.h(gr.name) - 26, "#5b4a5e", INTERN_W).child("🎓 thx!"))];
+          .child(this.bubble(INTERN_H * S - A.h(gr.name) - 26, "#7a3f58", INTERN_W).child("🎓 thx!"))];
       }
       const at = this.walk(`grad:${k}`, "door", g.door.x - (INTERN_W / 2) * S, g.door.y, WALK_SPEED, cx, { x: gr.x, y: gr.y });
       if (now >= at.until && at.until > 0) { delete this.grads[k]; delete this.at[`grad:${k}`]; return []; }
@@ -716,7 +716,7 @@ export default class Office extends View {
     let bubble = null;
     if (walking) bubble = null;
     else if (at.spot === "pizza") bubble = this.bubble(top, "#e8604f").frames(rotate(PIZZA_CHAT, pal % PIZZA_CHAT.length), 1800 + (pal % 900));
-    else if (at.spot === "cooler") bubble = this.bubble(top, "#5b4a5e").frames(rotate(CHAT, pal % CHAT.length), 2200 + (pal % 1500));
+    else if (at.spot === "cooler") bubble = this.bubble(top, "#7a3f58").frames(rotate(CHAT, pal % CHAT.length), 2200 + (pal % 1500));
     else if (napping) bubble = this.bubble(top, "#8b78d6").frames(["z", "zZ", "zZz", "zZ"], 900);
     else if (alarmed) bubble = this.bubble(top, "#e05252").child("HELP!!").loop("opacity", { from: 0.5, to: 1, period: 400 });
     else if (st === "blocked") bubble = this.bubble(top, "#e05252").child("!").loop("opacity", { from: 0.5, to: 1, period: 700 });
@@ -738,10 +738,10 @@ export default class Office extends View {
     const x = at.x;
     const y = at.y - A.HEAD * g.S - (at.lift ?? 0);
     return div().absolute().left(Math.max(4, x - 20)).top(Math.max(2, y - 46))
-      .child(div().max_w(260).px(8).py(4).rounded(10).bg("#ffffff").border_1().border_color("#5b4a5e")
-        .text_size(10).text_color("#5b4a5e").child(div().truncate().child(`💭 ${text}`)))
-      .child(div().absolute().left(16).top(26).size(7).rounded_full().bg("#ffffff").border_1().border_color("#5b4a5e"))
-      .child(div().absolute().left(22).top(35).size(4).rounded_full().bg("#ffffff").border_1().border_color("#5b4a5e"));
+      .child(div().max_w(260).px(8).py(4).rounded(10).bg("#ffffff").border_1().border_color("#7a3f58")
+        .text_size(10).text_color("#7a3f58").child(div().truncate().child(`💭 ${text}`)))
+      .child(div().absolute().left(16).top(26).size(7).rounded_full().bg("#ffffff").border_1().border_color("#7a3f58"))
+      .child(div().absolute().left(22).top(35).size(4).rounded_full().bg("#ffffff").border_1().border_color("#7a3f58"));
   }
 
   kitty(g, cx) {
@@ -767,12 +767,12 @@ export default class Office extends View {
   night(W, H, g, byDesk, deskCount, when) {
     const S = g.S;
     const [sx, sy, sw, sh] = A.DESK.screen;
-    const els = [div().absolute().left(0).top(0).w(W).h(H).bg("#1c1440").opacity(0.42)];
+    const els = [div().absolute().left(0).top(0).w(W).h(H).bg("#3d1638").opacity(0.42)];
     if (when === "winter" || when === "newyear") els.push(...D.stringLights(W, 2));
     if (g.at.lamp != null) {
       const lx = g.at.lamp + A.w("floorlamp") / 2, ly = g.floorY - A.h("floorlamp") + 8 * S;
-      els.push(div().absolute().left(lx - 34 * S).top(ly - 26 * S).size(68 * S).rounded_full().bg("#ffd98a").opacity(0.16));
-      els.push(div().absolute().left(lx - 18 * S).top(ly - 12 * S).size(36 * S).rounded_full().bg("#ffe2a0").opacity(0.2));
+      els.push(div().absolute().left(lx - 34 * S).top(ly - 26 * S).size(68 * S).rounded_full().bg("#ffb3cc").opacity(0.16));
+      els.push(div().absolute().left(lx - 18 * S).top(ly - 12 * S).size(36 * S).rounded_full().bg("#ffd6e2").opacity(0.2));
     }
     for (let i = 0; i < deskCount; i++) {
       const a = byDesk[i];
@@ -790,6 +790,6 @@ export default class Office extends View {
   // A speech bubble over the middle of a box `boxW` sprite px wide.
   bubble(top, color, boxW = A.BOX_W) {
     return div().absolute().left((boxW * A.S) / 2 - 4).top(top).px(5).h(16).flex().items_center().rounded(8)
-      .bg("#fffdf7").border_1().border_color("#5b4a5e").text_size(10).font_bold().text_color(color).whitespace_nowrap();
+      .bg("#fffafc").border_1().border_color("#7a3f58").text_size(10).font_bold().text_color(color).whitespace_nowrap();
   }
 }

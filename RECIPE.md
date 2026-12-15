@@ -1,6 +1,6 @@
-# Office
+# Bunny Tea Office
 
-A cozy pixel-art office strip above your terminals where every coding agent is a little chibi coworker. Working agents type at their desks. Idle ones wander to the water cooler to chat, and nap on the couch if they stay idle. Blocked agents wave for help. Finished ones cheer in confetti until you look. Sub-agents are tiny animals in neckties. A cat lives there too. Click anyone to jump to their terminal.
+A pink pixel-art tea office strip above your terminals where every coding agent is a little rabbit. Working agents type at their desks. Idle ones wander to the water cooler to chat, and nap on the couch if they stay idle. Blocked agents wave for help. Finished ones cheer in confetti until you look. Sub-agents are tiny animals in neckties. A cat lives there too. Click anyone to jump to their terminal.
 
 ![Office](preview.png)
 
@@ -15,38 +15,38 @@ The window is Herdr's default arrangement with one strip added. From top to bott
 
 On the left is Herdr's sidebar, with the spaces list only. The agents list is gone because the office shows the agents.
 
-The office is drawn with pixel-art sprites: soft pastel furniture with dark outlines, chibi coworkers, a cat. One art unit is `P` px and one sprite pixel is half a unit: `P` is 3 below 210px of strip height, 4 up to 330px and 6 above, so a sprite pixel is a whole 2px or 3px on screen except in the shortest strip. The floor line sits 30px above the strip's bottom edge.
+The office is drawn with pixel-art sprites: soft pastel furniture with dark outlines, rabbit coworkers, a cat, with bows, flowers and teacups. One art unit is `P` px and one sprite pixel is half a unit: `P` is 3 below 210px of strip height, 4 up to 330px and 6 above, so a sprite pixel is a whole 2px or 3px on screen except in the shortest strip. The floor line sits 30px above the strip's bottom edge.
 
-- **Wall.** Cream `#f8ecdb`, with a wainscot band `#f0dcc2` 9 units tall (thin slats every 28px) and a baseboard `#b8906e`. Along it run, left to right over the room:
+- **Wall.** Pink `#fde4ec`, with a wainscot band `#fbcfdd` 9 units tall (thin slats every 28px) and a baseboard `#d98aa5`. Along it run, left to right over the room:
   - windows 120px wide with white trim, pastel curtains and a potted flower on the sill
   - a framed picture every fifth slot; half of them have a brass plate ("SHIP IT" under the sailboat, "LGTM" under the rocket, "BE KIND TO YOUR AGENTS" under the heart, "push --force? no." under the rubber duck)
   - plants hanging from the ceiling between the slots
-  - a yellow **DAYS SINCE LAST INCIDENT** sign
-  - an **EMPLOYEE OF THE MONTH** portrait in a gold frame
+  - a pink **DAYS SINCE LAST INCIDENT** sign
+  - an **EMPLOYEE OF THE MONTH** portrait in a pink frame
   - a **REMOTE** video-call screen (only when agents run on another machine)
   - a cat-shaped wall clock showing the real time
   - a whiteboard counting WORKING, DONE, BLOCKED and ON BREAK, plus NAPPING, INTERNS and PIZZA!! when they apply
-- **Floor.** Wood `#dcae7e` with plank lines `#cb9c6c`. A robot vacuum does slow laps along the baseboard behind the desks.
+- **Floor.** Pink boards `#f3bccb` with plank lines `#e5a2b6`. A robot vacuum does slow laps along the baseboard behind the desks.
 - **Room layout**, left to right and centered in the strip:
-  - a wooden **door** with a porthole under a green EXIT sign, and an umbrella stand
+  - a pink **door** with a bow and a porthole under a pink EXIT sign, and an umbrella stand
   - a fiddle-leaf fig
   - a row of **desks**, 48 units apart, each with its chair on the left
-  - the kitchen: a counter with a steaming coffee machine, mugs and donuts; a water cooler on a round pink rug; a lavender couch
+  - the kitchen: a counter with a steaming coffee machine, mugs and donuts; a water cooler on a round pink rug; a pink couch
   - a floor lamp, a cat tree with a food bowl and a ball of yarn, and a monstera with a face on its pot
 
   When the strip is too narrow, the umbrella stand, the lamp and the cat tree go, in that order. When it's wider than the room, the wall on either side fills with furniture and more windows, alternating: a bookshelf, a fish tank, a claw machine, a vending machine, a fridge, an arcade cabinet and so on.
 - **Desks.** At least 3. Past 6 agents, a second row appears half a slot over and 10 units further back. Desks come in six colors, and the cat-eared swivel chairs in four. Each desk has:
-  - a monitor with a gold desk bell and a small toy on top (a duck, a succulent, a robot…)
-  - a keyboard, and a mug with a face, colored by the agent's program: Claude `#d97757`, Codex `#e8e8e8`, Gemini `#4f86f7`, Cursor `#4a4a55`, OpenCode `#58b368`, Amp `#9b6bdc`
-  - a yellow sticky note on the desk front with the pane's git branch
+  - a monitor with a gold desk bell and a small toy on top (a duck, a teapot, a flower…)
+  - a keyboard, and a teacup with a heart, colored by the agent's program (`CUPS` in `tools/theme.py`)
+  - a pink sticky note on the desk front with the pane's git branch
   - a nameplate below with a status dot, the space's color tile, and "space · tab"
-- **People.** Eight coworkers: Berry, Biscuit, Jazz, Kuma, Mochi, Plum, Pops and Ribbit. Each agent is one of them, picked by its terminal address; when that coworker is already in, it gets the next one who isn't.
+- **People.** Eight coworkers: Clover, Juniper, Nutmeg, Peony, Pudding, Sorbet, Taffy and Truffle, all original rabbits with their own fur, ears, outfit and expressions. Each agent is one of them, picked by its terminal address; when that coworker is already in, it gets the next one who isn't.
 - **The window sky** follows the hour: dawn, day, sunset, and night with stars and a moon.
 
 ## How it behaves
 
 - **working.** Sits in the chair at their desk, knees bent and feet off the floor, typing, turned a little toward you. Colored code lines grow and shrink on the screen.
-- **idle.** Gets up and walks to the water cooler, sipping from a paper cup. Speech bubbles cycle through small talk ("lgtm", "standup?", "🍩", "tabs > spaces"…). Their empty monitor shows a drifting screensaver dot.
+- **idle.** Gets up and walks to the water cooler, sipping from a teacup. Speech bubbles cycle through small talk ("lgtm", "standup?", "🍰", "tabs > spaces"…). Their empty monitor shows a drifting screensaver dot.
   - **Napping.** After 10 minutes idle, they move to the couch (up to 2 at a time) with eyes closed and "zZz".
 - **blocked.** Stands up at the desk and waves a hand over their head with a blinking "!" bubble. The screen turns red with a "!".
   - **Fire alarm.** After 5 minutes blocked, a red siren flashes over that desk, the whole room pulses red, and the agent bounces, yelling "HELP!!".
@@ -64,7 +64,7 @@ The office is drawn with pixel-art sprites: soft pastel furniture with dark outl
 - **Overtime.** After 30 minutes of nonstop work, sweat drops fall from the head. After an hour, more mugs pile up on the desk.
 - **Hover.** Hovering a person shows a 💭 thought cloud with their terminal title.
 - **Click.** Clicking a person or their desk focuses their pane. The focused agent's nameplate turns cream.
-- **Pizza party.** When 3 agents finish within 5 minutes, a courier in a red cap walks in with a pizza, leaves it on the counter and walks out. For 8 minutes, idle agents gather around the counter saying "🍕 nom", and nobody naps.
+- **Pizza party.** When 3 agents finish within 5 minutes, a rabbit courier in a pink cap walks in with a pizza, leaves it on the counter and walks out. For 8 minutes, idle agents gather around the counter saying "🍕 nom", and nobody naps.
 - **Incident sign.** Resets to a blinking red 0 whenever any agent is blocked, and counts days since otherwise. It's saved across restarts.
 - **Employee of the Month.** The agent with the most completed turns.
 - **The cat.** About every 9 seconds it may pick a new spot: it wanders the floor and sits, or jumps onto an empty desk and curls up to sleep ("zzz"). It hops off when that agent comes back.
@@ -99,10 +99,10 @@ The office is drawn with pixel-art sprites: soft pastel furniture with dark outl
   - stills are PNGs, trimmed and scaled 4x with hard edges (GPUI smooths an image it has to enlarge, so a sprite drawn at its own size comes out blurry)
   - anything with frames is an animated WebP, lossless, cropped to the box its frames share: a coworker's `walk`, `drink`, `type`, `cheer`, `help` and `nap`; the cat's `walk`, `sit` and `sleep`; the fish tank, claw machine and coffee counter
   - left-facing copies are mirrored at build time (`-l`), since an image can't be flipped when drawn
-  - the pink desk is re-hued into four more and the pink chair into three, and the white mug is tinted once per program
+  - the pink desk is re-hued into four more and the pink chair into three; the teacups are drawn in `tools/theme.py`, once per program
   - each chair's armrest is cut out as a second sprite (`-front`), drawn over whoever is sitting so they're in the chair, feet off the floor, and not standing in front of it
   - a moving prop keeps only its moving part from each frame (the glass of the claw machine, the water of the tank); the rest comes from the first frame, because a generated frame can drop an outline
-- **`art/`.** The source pixel art, one sprite pixel per image pixel, made with [PixelLab](https://pixellab.ai): furniture and decor in batches at 64, 48, 32 and 16px so everything is drawn at one scale, the coworkers as 48px characters with custom animations, the interns as a 32px batch. Change or add a PNG there and run `python3 tools/build-assets.py` (needs ImageMagick 7).
+- **`art/`.** The source pixel art, one sprite pixel per image pixel, made with [PixelLab](https://pixellab.ai): furniture and decor in batches at 64, 48, 32 and 16px so everything is drawn at one scale, the interns as a 32px batch. The coworkers in `art/people/` are drawn by `tools/draw-bunnies.py`; its `CAST` table sets each one's fur, ears, hat, outfit and expressions. `tools/theme.py` recolors the props and stamps bows and flowers on them during the build. After changing any of these run `python3 tools/build-assets.py` (needs Pillow).
 - **`keys.json`.** `"layout:office": { "ctrl-shift-i": "layout.toggle:office" }`.
 - **Network** (only when `WEATHER = true` in `main.js`): `https://ipapi.co/json/` once, for a rough location from your IP, then `https://api.open-meteo.com/v1/forecast?...&current=weather_code` every 30 minutes. Nothing else leaves the machine. It runs no programs.
 
@@ -115,8 +115,6 @@ The office is drawn with pixel-art sprites: soft pastel furniture with dark outl
 - When the mod reloads, everyone already present appears in place instead of walking in, and nap and alarm timers restart from each tab's `changed_at`.
 - Remote agents are detected by a `/` in their address. Their sub-agents aren't drawn.
 - The back row partly overlaps the front row, and back-row nameplates sit above the monitors.
-- Asking for a sitting animation in words gets a standing character with its arms out. The seated `type` clip is a posed one instead: PixelLab's `sit_seat` skeleton move with the hands placed forward on top, and the loop is its last frames, after the sitting down.
-- A coworker's sprites must all be the same scale. PixelLab's template walk drew a 48px character about 17% smaller than its custom animations did, so every clip here is a custom one.
 - The cat was painted nearly as tall as a person. It's drawn at 75% (`CAT_SCALE`), the one sprite whose pixels aren't the size of everyone else's.
 - Nameplate icon tiles only show custom icons if something writes `shared("space.icons")` (`{ [spaceId]: { svg } | { text } }`). Otherwise they show the space color.
 

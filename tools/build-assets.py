@@ -12,15 +12,20 @@ has to enlarge, so every sprite is trimmed and scaled up here with hard edges.
     art/cat/<anim>/NNN.png               the same, for the cat
     art/live/<name>/NNN.png              a prop that moves: replaces the still of that name
 
-Needs ImageMagick 7 (`magick`). Run it from anywhere: `python3 tools/build-assets.py`.
+Every sprite but the people is turned pink, and some get flowers and bows, by theme.py on
+the way through; art/ itself stays as drawn. The people come from draw-bunnies.py.
+
+Needs Pillow (`pip install pillow`). Run it from anywhere: `python3 tools/build-assets.py`.
 """
 import colorsys
 import os
 import re
 import shutil
-import subprocess
-import sys
 import tempfile
+
+from PIL import Image, ImageOps
+
+import theme
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, "art")
@@ -54,40 +59,33 @@ LIVE = {
 }
 # Drawn like the coworkers, but not one of them.
 EXTRAS = {"courier"}
-# Recolors made here rather than drawn: desks in more colors, and a mug per agent program.
+# Recolors made here rather than drawn: desks and chairs in more colors.
 DESK_HUES = {"mint": 0.42, "blue": 0.60, "lilac": 0.75, "butter": 0.13}
 CHAIR_HUES = {"mint": 0.42, "sky": 0.58, "butter": 0.13}
 # The chair's armrest, drawn again over whoever sits in it so they're in the chair and not
 # in front of it: rows ARM_ROW to ARM_END right of ARM_X, in the trimmed chair's px.
 ARM_ROW, ARM_END, ARM_X = 17, 22, 18
-MUG_COLORS = {"claude": "#d97757", "codex": "#e8e8e8", "gemini": "#4f86f7", "cursor": "#4a4a55", "opencode": "#58b368", "amp": "#9b6bdc"}
 # Per-character overrides, where a generated clip needs different frames.
 OVERRIDES = {}
 
 
-def magick(*args):
-    r = subprocess.run(["magick", *args], capture_output=True, text=True)
-    if r.returncode:
-        sys.exit(f"magick {' '.join(args)}\n{r.stderr}")
-    return r.stdout.strip()
-
-
-def bbox(*inputs):
-    """Trim box of the given images laid over each other: (w, h, x, y)."""
-    out = magick(*inputs, "-background", "none", "-layers", "merge", "-format", "%@", "info:")
-    w, h, x, y = map(int, re.match(r"(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", out).groups())
-    return w, h, x, y
+def load(src):
+    return src if isinstance(src, Image.Image) else Image.open(src).convert("RGBA")
 
 
 def pixels(src):
     """A trimmed sprite as (w, h, bytearray of RGBA)."""
-    w, h, x, y = bbox(src)
-    raw = subprocess.run(["magick", src, "-crop", f"{w}x{h}+{x}+{y}", "+repage", "-depth", "8", "rgba:-"], capture_output=True).stdout
-    return w, h, bytearray(raw)
+    im = load(src)
+    im = im.crop(im.getchannel("A").getbbox())
+    return im.width, im.height, bytearray(im.tobytes())
 
 
 def save(w, h, px, dst):
-    subprocess.run(["magick", "-size", f"{w}x{h}", "-depth", "8", "rgba:-", f"PNG32:{dst}"], input=bytes(px), check=True)
+    Image.frombytes("RGBA", (w, h), bytes(px)).save(dst)
+
+
+def enlarge(im):
+    return im.resize((im.width * SCALE, im.height * SCALE), Image.NEAREST)
 
 
 def rehue(src, dst, hue):
@@ -97,17 +95,6 @@ def rehue(src, dst, hue):
         hh, l, sat = colorsys.rgb_to_hls(px[i] / 255, px[i + 1] / 255, px[i + 2] / 255)
         if sat > 0.18 and l > 0.3:
             px[i:i + 3] = bytes(round(c * 255) for c in colorsys.hls_to_rgb(hue, l, sat * 0.85))
-    save(w, h, px, dst)
-
-
-def tint(src, dst, color):
-    """The same sprite with its white parts in a color."""
-    w, h, px = pixels(src)
-    rgb = [int(color[k:k + 2], 16) for k in (1, 3, 5)]
-    for i in range(0, len(px), 4):
-        _, l, sat = colorsys.rgb_to_hls(px[i] / 255, px[i + 1] / 255, px[i + 2] / 255)
-        if sat < 0.3 and l > 0.55:
-            px[i:i + 3] = bytes(min(255, round(c * l / 0.95)) for c in rgb)
     save(w, h, px, dst)
 
 
@@ -133,9 +120,8 @@ def front(src, dst):
 def steady(folder, spec, tmp):
     """A moving prop's frames with everything outside its window taken from the first frame."""
     files = sorted(f for f in os.listdir(folder) if f.endswith(".png"))
-    size = magick(os.path.join(folder, files[0]), "-format", "%w %h", "info:").split()
-    w, h = int(size[0]), int(size[1])
-    raw = lambda f: bytearray(subprocess.run(["magick", os.path.join(folder, f), "-depth", "8", "rgba:-"], capture_output=True).stdout)
+    w, h = load(os.path.join(folder, files[0])).size
+    raw = lambda f: bytearray(load(os.path.join(folder, f)).tobytes())
     base = raw(files[0])
     x0, y0, x1, y1 = spec["window"]
     out = os.path.join(tmp, os.path.basename(folder))
@@ -147,7 +133,7 @@ def steady(folder, spec, tmp):
                 if not (x0 <= x <= x1 and y0 <= y <= y1):
                     i = (y * w + x) * 4
                     px[i:i + 4] = base[i:i + 4]
-        save(w, h, px, os.path.join(out, f))
+        theme.dress(os.path.basename(folder), Image.frombytes("RGBA", (w, h), bytes(px))).save(os.path.join(out, f))
     return out
 
 
@@ -186,9 +172,6 @@ def derived(tmp):
     for name, hue in DESK_HUES.items():
         out[f"desk-{name}-xl"] = os.path.join(tmp, f"desk-{name}-xl.png")
         rehue(os.path.join(props, "desk-pink-xl.png"), out[f"desk-{name}-xl"], hue)
-    for name, color in MUG_COLORS.items():
-        out[f"t-mug-{name}"] = os.path.join(tmp, f"t-mug-{name}.png")
-        tint(os.path.join(props, "t-mug.png"), out[f"t-mug-{name}"], color)
     chairs = {"pink": os.path.join(props, "chair-side-pink.png")}
     for name, hue in CHAIR_HUES.items():
         chairs[name] = out[f"chair-side-{name}"] = os.path.join(tmp, f"chair-side-{name}.png")
@@ -204,20 +187,20 @@ def derived(tmp):
 
 
 def still(src, dst, flop=False, trim=True):
+    im = load(src)
     if trim:
-        w, h, x, y = bbox(src)
-    else:
-        w, h = map(int, magick(src, "-format", "%w %h", "info:").split())
-        x = y = 0
-    args = [src, "-crop", f"{w}x{h}+{x}+{y}", "+repage"]
+        im = im.crop(im.getchannel("A").getbbox())
     if flop:
-        args.append("-flop")
-    magick(*args, "-filter", "point", "-resize", f"{SCALE * 100}%", f"PNG32:{dst}")
-    return w, h
+        im = ImageOps.mirror(im)
+    enlarge(im).save(dst)
+    return im.size
 
 
 def centered(frame):
-    return ["(", frame, "-background", "none", "-gravity", "center", "-extent", f"{CANVAS}x{CANVAS}", ")"]
+    im = load(frame)
+    out = Image.new("RGBA", (CANVAS, CANVAS))
+    out.paste(im, ((CANVAS - im.width) // 2, (CANVAS - im.height) // 2))
+    return out
 
 
 def clip(frames_dir, spec, dst, flop=False):
@@ -226,22 +209,18 @@ def clip(frames_dir, spec, dst, flop=False):
     Returns [w, h, dx, dy]: the box, and where its top-left sits from the point between
     the character's feet (the canvas center, at the standing sprite's bottom edge)."""
     files = sorted(f for f in os.listdir(frames_dir) if f.endswith(".png"))
-    picks = [os.path.join(frames_dir, files[i]) for i in spec["frames"] if i < len(files)]
-    w, h, x, y = bbox(*[a for f in set(picks) for a in centered(f)])
-    args = ["-dispose", "Background", "-delay", str(spec["ms"] // 10), "-loop", "0"]
-    for f in picks:
-        args += centered(f)
-    args += ["+gravity", "-crop", f"{w}x{h}+{x}+{y}", "+repage"]
-    if flop:
-        args.append("-flop")
-    magick(*args, "-filter", "point", "-resize", f"{SCALE * 100}%", "-define", "webp:lossless=true", dst)
-    return [w, h, x, y]
+    ims = [centered(os.path.join(frames_dir, files[i])) for i in spec["frames"] if i < len(files)]
+    boxes = [im.getchannel("A").getbbox() for im in ims]
+    x, y = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    ims = [enlarge(ImageOps.mirror(im.crop((x, y, x1, y1))) if flop else im.crop((x, y, x1, y1))) for im in ims]
+    ims[0].save(dst, save_all=True, append_images=ims[1:], duration=spec["ms"], loop=0, lossless=True, method=3, quality=50)
+    return [x1 - x, y1 - y, x, y]
 
 
 def feet(still_png):
     """The standing sprite's bottom edge on the shared canvas."""
-    w, h, x, y = bbox(*centered(still_png))
-    return y + h
+    return centered(still_png).getchannel("A").getbbox()[3]
 
 
 def named():
@@ -249,7 +228,7 @@ def named():
     words = set()
     mod = os.path.join(ROOT, "mods", "office")
     for f in ("main.js", "art.js", "decor.js"):
-        words.update(re.findall(r'"([a-z0-9-]+)"', open(os.path.join(mod, f)).read()))
+        words.update(re.findall(r'"([a-z0-9-]+)"', open(os.path.join(mod, f), encoding="utf-8").read()))
     return words
 
 
@@ -262,11 +241,12 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         sources = {name[:-4]: os.path.join(ART, "props", name) for name in sorted(os.listdir(os.path.join(ART, "props")))}
         sources.update(derived(tmp))
+        sources.update(theme.drawn())
         for key in sorted(sources):
             if key in used:
-                size[key] = still(sources[key], os.path.join(OUT, f"{key}.png"))
+                size[key] = still(theme.dress(key, load(sources[key])), os.path.join(OUT, f"{key}.png"))
             elif key.endswith("-front") and key[:-6] in used:
-                size[key] = still(sources[key], os.path.join(OUT, f"{key}.png"), trim=False)
+                size[key] = still(theme.dress(key, load(sources[key])), os.path.join(OUT, f"{key}.png"), trim=False)
 
         live = []
         for name in sorted(os.listdir(os.path.join(ART, "live"))):
@@ -280,7 +260,7 @@ def main():
         if name[:-4] not in used:
             continue
         key = f"i-{name[:-4]}"
-        src = os.path.join(ART, "interns", name)
+        src = theme.dress(key, load(os.path.join(ART, "interns", name)))
         size[key] = still(src, os.path.join(OUT, f"{key}.png"))
         still(src, os.path.join(OUT, f"{key}-l.png"), flop=True)
 
@@ -312,7 +292,7 @@ def main():
     if os.path.isdir(cat):
         actor("cat", cat, CAT, None)  # each cat clip stands on its own lowest pixel
 
-    with open(os.path.join(ROOT, "mods", "office", "sprites.js"), "w") as f:
+    with open(os.path.join(ROOT, "mods", "office", "sprites.js"), "w", encoding="utf-8", newline="\n") as f:
         f.write("// Generated by tools/build-assets.py from art/. Sizes are in sprite pixels.\n")
         f.write("// SIZE: stills, [w, h]. ANIM: loops, [w, h, dx, dy] from the point between the feet.\n")
         f.write("// CAST: the coworkers. LIVE: props that are animations (.webp) rather than stills (.png).\n")
