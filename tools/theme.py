@@ -1,4 +1,4 @@
-"""The pink tea-room look, put on the source sprites while tools/build-assets.py builds them.
+"""The pastel look, with pink for the accents, put on the source sprites while tools/build-assets.py builds them.
 
 RECOLOR turns a range of hues in a sprite to another color, DECOR stamps bows and flowers
 on it. Neither changes a sprite's size, so the room's layout stays put.
@@ -25,44 +25,29 @@ WARM = (0.02, 0.17)  # woods, yellows
 COOL = (0.42, 0.80)  # blues, purples
 # name: [(hue range, new hue, saturation, how far toward white)]
 RECOLOR = {
-    "arcade": [(COOL, PINK, 0.9, 0.1)],
-    "armchair": [(WARM, PINK, 0.85, 0.15)],
     "bonsai": [((0.2, 0.5), PINK, 1.3, 0.35)],  # a cherry tree
-    "bookshelf": [((0.0, 0.1), ROSE, 0.8, 0.3)],
+    "bookshelf": [((0.0, 0.1), 0.74, 0.9, 0.35)],
     "catbox": [(WARM, PINK, 0.8, 0.25)],
-    "cattree": [(WARM, PINK, 0.7, 0.2)],
+    "cattree": [(WARM, 0.12, 0.8, 0.3)],
     "coatrack": [(WARM, ROSE, 0.7, 0.25)],
-    "cooler": [(COOL, PINK, 0.8, 0.2)],
     "couch-lavender": [(COOL, PINK, 1.5, 0.1)],
-    "counter": [((0.0, 0.14), ROSE, 1.7, 0.4)],
+    "counter": [((0.0, 0.14), 0.43, 1.2, 0.45)],
     "desk-wood-xl": [(WARM, PINK, 1.1, 0.5)],
-    # Every desk and chair is pink, each a different one.
-    "desk-mint-xl": [(ANY, 0.97, 0.95, 0.3)],
-    "desk-blue-xl": [(ANY, 0.91, 0.9, 0.1)],
-    "desk-lilac-xl": [(ANY, 0.95, 1.1, 0.0)],
-    "desk-butter-xl": [(ANY, 0.99, 0.95, 0.25)],
-    "chair-side-sky": [(ANY, 0.91, 1.0, 0.15)],
-    "chair-side-mint": [(ANY, 0.97, 0.95, 0.4)],
-    "chair-side-butter": [(ANY, 0.94, 1.3, 0.0)],
     "door": [((0.0, 0.14), ROSE, 1.4, 0.4)],
     "fishtank": [((0.0, 0.07), ROSE, 0.8, 0.3)],
     "floorlamp": [(WARM, PINK, 0.9, 0.2)],
-    "fridge": [(COOL, PINK, 1.0, 0.1)],
-    "globe": [((0.0, 0.12), ROSE, 0.8, 0.25)],
     "lemontree": [(WARM, PINK, 1.0, 0.1), (COOL, PINK, 0.9, 0.1)],
     "pic-cat": [((0.0, 0.07), ROSE, 0.8, 0.3)],
     "palm": [(WARM, PINK, 0.8, 0.25)],
     "pot-sunflower": [],
     "pot-succulent": [((0.5, 0.75), PINK, 1.0, 0.1)],
-    "printer": [(COOL, PINK, 1.2, 0.15)],
-    "snackcart": [((0.0, 0.12), ROSE, 0.8, 0.3)],
+    "snackcart": [((0.0, 0.12), 0.56, 0.9, 0.35)],
     "t-roomba": [(ANY, PINK, 2.5, 0.1)],
     "t-stool": [(ANY, ROSE, 0.8, 0.3)],
     "t-keyboard": [(ANY, PINK, 2.0, 0.0)],
     "t-laptop": [(ANY, PINK, 2.0, 0.1)],
     "t-plantbox": [(WARM, PINK, 0.8, 0.25)],
     "teatable": [((0.0, 0.14), ROSE, 0.8, 0.3)],
-    "vending": [(WARM, PINK, 0.95, 0.1)],
 }
 # name: [(stamp, x, y)] on the trimmed sprite, top-left corner.
 DECOR = {
@@ -74,6 +59,7 @@ DECOR = {
     "chair-side-pink": [("bow", 7, 5)], "chair-side-sky": [("bow", 7, 5)],
     "clock-cat": [("minibow", 9, 5)],
     "cooler": [("bow", 7, 17)],
+    "counter": [("bow", 9, 30)],
     "couch-lavender": [("bow", 27, 5)],
     "door": [("bigbow", 10, 3)],
     "fig": [("flower", 4, 8), ("rose", 13, 2), ("flower", 20, 10), ("rose", 9, 18), ("flower", 17, 22)],
@@ -160,7 +146,7 @@ def balloons():
     w, h = 34, 44
     im = Image.new("RGBA", (w, h))
     d = ImageDraw.Draw(im)
-    for x, y, color in ((8, 12, "#ffc1d4"), (25, 11, "#c9a4ee"), (17, 8, "#f27aa2")):
+    for x, y, color in ((8, 12, "#a9d8f5"), (25, 11, "#ffe08a"), (17, 8, "#f27aa2")):
         d.line((x, y + 8, 17, 43), fill=rgba("#b5486f"))
         d.ellipse((x - 7, y - 8, x + 7, y + 8), fill=rgba(color), outline=rgba("#8c2f54"))
         d.rectangle((x - 1, y + 8, x + 1, y + 9), fill=rgba("#8c2f54"))
@@ -169,12 +155,28 @@ def balloons():
     return im
 
 
+def bunting():
+    """A string of pastel flags that joins up with a copy of itself."""
+    w, h = 72, 13
+    im = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(im)
+    sag = [round(math.sin(math.pi * x / w) * 4) for x in range(w)]
+    for x in range(w):
+        im.putpixel((x, sag[x]), rgba("#c98aa5"))
+    for n, color in enumerate(("#f9a3bf", "#ffe3a0", "#b5e3d2", "#f27aa2", "#bcdcf7", "#d7c3f3")):
+        x = n * 12 + 2
+        y = sag[x + 4] + 1
+        d.polygon([(x, y), (x + 8, y), (x + 4, y + 7)], fill=rgba(color))
+        d.line((x + 1, y + 1, x + 7, y + 1), fill=rgba("#fffafc"))
+    return im
+
+
 def drawn():
     """Sprites that exist only in this theme: the picnic blanket, the cake stand, the balloons,
     and a teacup on a saucer in each program's color."""
     cups = {name: grid(CUP, {"o": "#5b2f45", "~": "#f3d3de", "s": "#b9774f", "c": color, "h": "#e0527f", "p": "#ffd9e6"})
             for name, color in CUPS.items()}
-    return {**cups, "picnic": picnic(), "cakerack": cakerack(), "balloons": balloons()}
+    return {**cups, "picnic": picnic(), "cakerack": cakerack(), "balloons": balloons(), "bunting": bunting()}
 
 
 def recolor(im, rules):

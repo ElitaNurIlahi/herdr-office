@@ -14,7 +14,7 @@ has to enlarge, so every sprite is trimmed and scaled up here with hard edges.
     art/live/<name>/NNN.png              a prop that moves: replaces the still of that name
 
 Every sprite but the people is turned pink, and some get flowers and bows, by theme.py on
-the way through; art/ itself stays as drawn. The people come from draw-bunnies.py.
+the way through; art/ itself stays as drawn. The people come from draw-friends.py.
 
 Needs Pillow (`pip install pillow`). Run it from anywhere: `python3 tools/build-assets.py`.
 """

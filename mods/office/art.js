@@ -38,7 +38,7 @@ export const HEAD = 48; // how tall a person stands
 
 // What everyone is called.
 export const NAMES = {
-  clover: "Clovi", juniper: "Junbun", nutmeg: "Nutnut", peony: "Peopeo", pudding: "Pudpud", sorbet: "Sorbi",
+  clover: "Clovi", juniper: "Junju", nutmeg: "Nutnut", peony: "Peopeo", pudding: "Pudpud", sorbet: "Sorbi",
   taffy: "Taftaf", truffle: "Trufi", courier: "Popo", cat: "Oyen",
 };
 

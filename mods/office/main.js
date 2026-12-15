@@ -34,8 +34,8 @@ const MIN_SCALE = 1.4; // px per art unit: below this the extras go instead of s
 const DAY = 86400000;
 const CHAT = ["…", "🫖", "lgtm", "standup?", "🍰", "ship it", "nice", "brb", "tabs > spaces", "🌸", "tea time?", "hmm"];
 const PIZZA_CHAT = ["🍕", "nom", "pizza!", "🍕", "best day", "nom nom"];
-const CODE = ["#ff9dbd", "#ffd9a0", "#d7b3ff", "#ffc9da"];
-const CONFETTI = ["#f27aa2", "#ffd08a", "#ffc1d4", "#fff4f8", "#c9a4ee", "#e0527f"];
+const CODE = ["#ff9dbd", "#ffe3a0", "#a8e6cf", "#b9d8ff"];
+const CONFETTI = ["#f27aa2", "#ffe08a", "#a5dcc8", "#a9d4f5", "#cdb4f0", "#ff9dbd"];
 // Pictures on the wall; some have something to say.
 const PICTURES = [["pic-boat", "SHIP IT"], ["pic-cat"], ["pic-rocket", "LGTM"], ["pic-rainbow"], ["pic-heart", "BE KIND TO\nYOUR AGENTS"], ["pic-sun"], ["pic-duck", "push --force?\nno."], ["pic-pizza"]];
 // What fills the wall either side of the room when the strip is wide, in this order.
@@ -383,7 +383,7 @@ export default class Office extends View {
     const hovered = here.find((a) => a.address === this.hovered);
     this.started = true;
 
-    return div().id("office").size_full().relative().overflow_hidden().bg("#fde4ec")
+    return div().id("office").size_full().relative().overflow_hidden().bg("#f1e9fc")
       .on_size_change((size, cx) => { this.size = size; cx.notify(); })
       .children([
         ...this.room(W, H, g, sky(hour), list, all, now, when, weather),
@@ -410,15 +410,25 @@ export default class Office extends View {
     const { P, S, wallBottom, zoneX } = g;
     const rail = wallBottom - 9 * P;
     const els = [
-      div().absolute().left(0).top(rail).w(W).h(9 * P).bg("#fbcfdd"),
-      div().absolute().left(0).top(rail - 3).w(W).h(3).bg("#fff6f9"),
-      div().absolute().left(0).top(wallBottom - 4).w(W).h(4).bg("#d98aa5"),
-      div().absolute().left(0).top(wallBottom).w(W).h(H - wallBottom).bg("#f3bccb"),
+      div().absolute().left(0).top(rail).w(W).h(9 * P).bg("#d3eee3"),
+      div().absolute().left(0).top(rail - 3).w(W).h(3).bg("#fffdfb"),
+      div().absolute().left(0).top(wallBottom - 4).w(W).h(4).bg("#f59bb8"),
+      div().absolute().left(0).top(wallBottom).w(W).h(H - wallBottom).bg("#fbe2cf"),
     ];
-    for (let x = 14; x < W; x += 28) els.push(div().absolute().left(x).top(rail + 4).w(1).h(9 * P - 10).bg("#f4b8cb"));
-    for (let y = wallBottom + 12; y < H; y += 14) els.push(div().absolute().left(0).top(y).w(W).h(1).bg("#e5a2b6"));
+    for (let x = 14; x < W; x += 28) els.push(div().absolute().left(x).top(rail + 4).w(1).h(9 * P - 10).bg("#b9dfcf"));
+    for (let y = wallBottom + 12; y < H; y += 14) els.push(div().absolute().left(0).top(y).w(W).h(1).bg("#f1cbb2"));
     for (let i = 0, y = wallBottom; y < H; i++, y += 14)
-      for (let x = (i % 2) * 60 + 20; x < W; x += 120) els.push(div().absolute().left(x).top(y).w(1).h(13).bg("#e5a2b6"));
+      for (let x = (i % 2) * 60 + 20; x < W; x += 120) els.push(div().absolute().left(x).top(y).w(1).h(13).bg("#f1cbb2"));
+
+    // Polka dots on the wallpaper, some of them twinkling, and bunting along the ceiling.
+    const DOTS = ["#f9bdd0", "#c9e8f8", "#fbe6ad", "#c5ead9", "#ffffff"];
+    for (let x = 22, k = 0; x < W; x += 44, k++)
+      for (let y = 34 + (k % 2) * 22, n = k; y < rail - 8; y += 44, n++) {
+        const dot = div().absolute().left(x).top(y).size(n % 3 === 0 ? 6 : 4).rounded_full().bg(DOTS[n % DOTS.length]);
+        els.push(n % 4 === 0 ? dot.loop("opacity", { from: 0.25, to: 1, period: 1600 + (n % 5) * 350 }) : dot);
+      }
+    for (let x = 0, k = 0; x < W; x += A.w("bunting", A.WALL), k++)
+      els.push(A.still("bunting", x, A.h("bunting", A.WALL), A.WALL).loop("top", { from: 0, to: 2, period: 2400 + (k % 3) * 300 }));
 
     // Along the wall. Over the room: windows and pictures, with the incident sign,
     // Employee of the Month and the remote call in the first odd spots, and plants hanging

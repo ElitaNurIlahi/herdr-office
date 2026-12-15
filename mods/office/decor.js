@@ -8,7 +8,7 @@ const TRIM = "#fffafc";
 const TRIM_SHADE = "#f0b6c9";
 const INK = "#7a3f58";
 const PAPER = "#fffafc";
-const CURTAINS = [["#f9b3c9", "#ee8fae"], ["#ffd3e0", "#f5afc5"], ["#e6c6f2", "#cfa3e2"], ["#ffe1d6", "#f7bda9"]];
+const CURTAINS = [["#f9b3c9", "#ee8fae"], ["#bfe6d8", "#98d0bc"], ["#ffe7ab", "#f3cd78"], ["#bcdcf7", "#93c0e8"]];
 const SILL_POTS = ["pot-tulip", "pot-sunflower", "pot-succulent"];
 
 // A window: sky and weather behind white trim, curtains tied back, a flower on the sill.

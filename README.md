@@ -1,6 +1,6 @@
-# Bunny Tea Office for Herdr
+# Pastel Tea Office for Herdr
 
-A [Herdr](https://herdr.dev) layout with a pink pixel-art tea office above your terminals. Every coding agent is a little rabbit with their own fur, outfit and expressions. They type at their desks while working, sip tea by the cooler when idle, nap on the couch, wave for help when blocked, and cheer in confetti when done. Sub-agents show up as tiny animal interns in neckties, remote agents join by video call, and a cat naps on empty desks.
+A [Herdr](https://herdr.dev) layout with a pastel pixel-art tea office above your terminals. Every coding agent is a small animal with their own outfit, belongings and expressions. They type at their desks while working, sip tea by the cooler when idle, nap on the couch, wave for help when blocked, and cheer in confetti when done. Sub-agents show up as tiny animal interns in neckties, remote agents join by video call, and a cat naps on empty desks.
 
 ![Office](preview.png)
 
@@ -19,7 +19,7 @@ The windows can show your real weather. It's off by default because it sends you
 
 ## Art
 
-This is a pink restyle of [DustyPolk/herdr-office](https://github.com/DustyPolk/herdr-office): same layout, same behavior, new look. The eight rabbits (Clover, Juniper, Nutmeg, Peony, Pudding, Sorbet, Taffy and Truffle) and the courier are original characters drawn by `tools/draw-bunnies.py`. The furniture, the animals and the cat were made for the original with [PixelLab](https://pixellab.ai) and live in `art/` at their original size; `tools/theme.py` adds the pink, bows, flowers and teacups.
+This is a pastel restyle of [DustyPolk/herdr-office](https://github.com/DustyPolk/herdr-office): same layout, same behavior, new look. The eight coworkers (a bunny, a koala, a bear, a fawn, a fox, a cat, an axolotl and a raccoon) and the chick who delivers pizza are original characters drawn by `tools/draw-friends.py`. The furniture, the animals and the cat were made for the original with [PixelLab](https://pixellab.ai) and live in `art/` at their original size; `tools/theme.py` adds the colors, bows, flowers and teacups.
 
 `python3 tools/build-assets.py` (needs Pillow) turns them into what the mod loads: `mods/office/assets/` and `mods/office/sprites.js`. Both are checked in, so you only need to run it after changing the art or the theme.
 
